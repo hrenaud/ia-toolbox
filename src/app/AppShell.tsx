@@ -4,6 +4,7 @@ import { ConversionPage } from "../features/conversion/ConversionPage";
 import { dictionaries, getInitialLocale, type Locale } from "./i18n";
 import { loadSettings, saveSettings, type Settings } from "./settings";
 import { getTheme, type ThemePreference } from "./theme";
+import { UpdateSection } from "./updates/UpdateSection";
 import { stopClient } from "./worker/sharedClient";
 
 export function AppShell() {
@@ -154,6 +155,7 @@ export function AppShell() {
           <option value="dark">{t.dark}</option>
         </select>
         <p className="muted settings-note">{t.saved}</p>
+        <UpdateSection t={t} />
         <button className="primary" onClick={() => dialog.current?.close()}>
           {t.close}
         </button>

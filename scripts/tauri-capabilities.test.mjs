@@ -45,4 +45,15 @@ describe("main window capability", () => {
       ),
     );
   });
+
+  // The update section calls check/downloadAndInstall, then relaunch. A missing
+  // grant surfaces only as a generic "could not check" in the packaged app.
+  it("lets the user check for, install and apply an update", () => {
+    expect(granted).toContain("updater:default");
+    expect(granted).toSatisfy((identifiers) =>
+      ["process:default", "process:allow-restart"].some((identifier) =>
+        identifiers.includes(identifier),
+      ),
+    );
+  });
 });

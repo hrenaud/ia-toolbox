@@ -162,6 +162,16 @@ The copy is `originalname-anonymized` in English, `originalname-anonymise` in Fr
 original extension. An existing file is never overwritten: a numbered suffix (`-2`, `-3`) is added
 instead.
 
+## Updates
+
+Open **Settings → Updates** and press **Check for updates**. The app only connects to GitHub when
+you press it; it never checks on its own and keeps working offline. If a new version exists you see
+its number and notes, and choose whether to **Download and install** it, then **Restart now**.
+Updates are signed, and the app refuses one whose signature does not match.
+
+Versions 0.3.0 and earlier cannot update themselves: install the next version once by hand from the
+[Releases page](https://github.com/hrenaud/ia-toolbox/releases).
+
 ## Prerequisites
 
 - **macOS or Windows** (Intel or Apple Silicon on macOS)

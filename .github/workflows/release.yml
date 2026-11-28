@@ -119,8 +119,8 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          # Updater artifact signing. Produces .sig files only once the updater
-          # is configured in tauri.conf.json — see CONTRIBUTING.md.
+          # Updater artifact signing, required by tauri.release.conf.json —
+          # see CONTRIBUTING.md.
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -129,4 +129,7 @@ jobs:
           releaseName: IA Toolbox ${{ inputs.tag || github.ref_name }}
           releaseDraft: true
           prerelease: false
-          args: --target ${{ matrix.target }}
+          # The overlay turns on signed updater artifacts (.sig + latest.json).
+          # It lives outside tauri.conf.json because that step needs the
+          # private key, and local builds must not.
+          args: --target ${{ matrix.target }} --config src-tauri/tauri.release.conf.json

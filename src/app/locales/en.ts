@@ -22,6 +22,22 @@ export const en = {
   dark: "Dark",
   close: "Close settings",
   saved: "Changes are saved on this computer.",
+  // Updates
+  "updates.title": "Updates",
+  "updates.installed": "Installed version: {version}",
+  "updates.check": "Check for updates",
+  "updates.checking": "Checking for updates…",
+  "updates.upToDate": "You have the latest version.",
+  "updates.available": "Version {version} is available.",
+  "updates.install": "Download and install",
+  "updates.downloading": "Downloading…",
+  "updates.downloadingPercent": "Downloading… {percent}%",
+  "updates.ready": "The update is installed. Restart the app to use it.",
+  "updates.restart": "Restart now",
+  "updates.checkFailed":
+    "Could not check for updates. Check your internet connection and try again. Your documents can still be processed offline.",
+  "updates.installFailed":
+    "The update could not be installed. Your current version still works. Try again later, or download the new version from the project's GitHub page.",
   // Conversion page
   "conversion.formatLoadError":
     "Failed to load supported formats. Please restart the app.",

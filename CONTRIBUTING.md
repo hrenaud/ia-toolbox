@@ -497,8 +497,10 @@ move the secrets there. The signing secrets are then only handed to a run someon
 other workflow can read them. On a single-maintainer repository that gate protects against nothing
 that `main` write access doesn't already allow.
 
-All of these are optional. Without them the workflow still produces unsigned bundles, which is what
-forks and local builds get.
+The Apple secrets are optional: without them the workflow produces unsigned macOS bundles. The two
+`TAURI_SIGNING_*` secrets are **required** by `release.yml`, because it builds updater artifacts —
+a fork without them must drop `--config src-tauri/tauri.release.conf.json` from its `args`. Local
+builds (`pnpm app:build`) need none of them.
 
 | Secret                                        | Purpose                                                    |
 | --------------------------------------------- | ---------------------------------------------------------- |
@@ -533,10 +535,29 @@ The entitlement applies to the whole bundle, which is the real cost — the main
 checking who signed what it loads. Removing the need for it means dropping onefile packaging so the
 libraries live inside the bundle and are signed with it.
 
-### Updater: not yet wired
+### In-app updates
 
-The updater secrets above are plumbed through the workflow, but **they currently produce nothing**.
-`tauri-plugin-updater` is not a dependency and `tauri.conf.json` has no `plugins.updater` section,
-so no `.sig` artifacts are generated and no client checks for updates. Enabling it means adding the
-plugin, declaring the endpoint and the public key in `tauri.conf.json`, and generating a keypair.
-Until that happens, treat the updater as unimplemented rather than configured.
+The app updates itself from GitHub Releases with `tauri-plugin-updater`. Settings → Updates shows
+the installed version and a **Check for updates** button. Nothing is checked automatically: the app
+only goes online when the user presses that button, then again for **Download and install**, and the
+new version applies on **Restart now**. Local processing is never blocked by a failed check.
+
+- `src-tauri/tauri.conf.json` → `plugins.updater` holds the **public** key and the endpoint
+  `https://github.com/hrenaud/ia-toolbox/releases/latest/download/latest.json`. That URL only follows
+  the latest **published** release, so a draft is never offered to users.
+- `src-tauri/tauri.release.conf.json` turns on `bundle.createUpdaterArtifacts`. `release.yml` passes
+  it with `--config`. It is kept out of the main config because producing updater artifacts needs
+  `TAURI_SIGNING_PRIVATE_KEY`, and `tauri build` fails without it — local builds must not.
+- tauri-action then uploads the `.sig` files and a `latest.json` that merges the platforms of every
+  matrix job.
+- Windows installs in `passive` mode: a progress window, no questions.
+
+`scripts/release-config.test.mjs` and `scripts/tauri-capabilities.test.mjs` assert the endpoint,
+the overlay and the `updater:default` / `process:allow-restart` permissions.
+
+**Do not lose the private key.** Installed apps only accept updates signed by the key matching the
+public key they shipped with. A new keypair means every existing user has to reinstall by hand. Keep
+a backup of the key file and its password outside the repository; never commit either.
+
+v0.3.0 and earlier shipped without the updater, so their users must install the next version
+manually once.
