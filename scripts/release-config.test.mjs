@@ -100,3 +100,28 @@ describe("macOS signing entitlements", () => {
     );
   });
 });
+
+describe("in-app updates", () => {
+  const tauriConfig = readJson("src-tauri/tauri.conf.json");
+  const releaseConfig = readJson("src-tauri/tauri.release.conf.json");
+
+  // The endpoint follows the latest *published* release only, so a draft is
+  // never offered to users before someone has reviewed and published it.
+  it("checks the latest published GitHub release", () => {
+    expect(tauriConfig.plugins?.updater?.endpoints).toEqual([
+      "https://github.com/hrenaud/ia-toolbox/releases/latest/download/latest.json",
+    ]);
+    expect(tauriConfig.plugins?.updater?.pubkey).toMatch(/^[A-Za-z0-9+/=]{40,}$/);
+  });
+
+  // Producing updater artifacts requires the private signing key, and the
+  // build fails without it. Local builds must work without release secrets, so
+  // only the release workflow turns this on, through an overlay config.
+  it("creates signed updater artifacts in release builds only", () => {
+    expect(tauriConfig.bundle.createUpdaterArtifacts).toBeUndefined();
+    expect(releaseConfig.bundle.createUpdaterArtifacts).toBe(true);
+    expect(read(".github/workflows/release.yml")).toContain(
+      "--config src-tauri/tauri.release.conf.json",
+    );
+  });
+});

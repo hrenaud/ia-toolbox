@@ -24,6 +24,23 @@ export const fr: Record<keyof typeof en, string> = {
   dark: "Sombre",
   close: "Fermer les paramètres",
   saved: "Les modifications sont enregistrées sur cet ordinateur.",
+  // Mises à jour
+  "updates.title": "Mises à jour",
+  "updates.installed": "Version installée : {version}",
+  "updates.check": "Rechercher une mise à jour",
+  "updates.checking": "Recherche d’une mise à jour…",
+  "updates.upToDate": "Vous avez la dernière version.",
+  "updates.available": "La version {version} est disponible.",
+  "updates.install": "Télécharger et installer",
+  "updates.downloading": "Téléchargement…",
+  "updates.downloadingPercent": "Téléchargement… {percent} %",
+  "updates.ready":
+    "La mise à jour est installée. Redémarrez l’application pour l’utiliser.",
+  "updates.restart": "Redémarrer maintenant",
+  "updates.checkFailed":
+    "Impossible de rechercher une mise à jour. Vérifiez votre connexion internet et réessayez. Vos documents peuvent toujours être traités hors ligne.",
+  "updates.installFailed":
+    "La mise à jour n’a pas pu être installée. Votre version actuelle fonctionne toujours. Réessayez plus tard, ou téléchargez la nouvelle version depuis la page GitHub du projet.",
   // Conversion page
   "conversion.formatLoadError":
     "Impossible de charger les formats pris en charge. Veuillez redémarrer l’application.",
