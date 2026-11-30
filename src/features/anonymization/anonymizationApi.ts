@@ -7,6 +7,9 @@ import {
   type KeptDetection,
 } from "../../app/worker/sidecarClient";
 
+/** The restore key's name: the anonymized copy's own name plus this. */
+export const KEY_SUFFIX = ".restore";
+
 /** One document, as the page sees it through both phases. */
 export interface AnalyzedDocument {
   inputPath: string;
@@ -25,6 +28,8 @@ export interface AnalyzedDocument {
   language?: string;
   /** Where the anonymized copy went, once there is one. */
   outputPath?: string;
+  /** The restore key written beside the copy, when the user asked for one. */
+  keyPath?: string;
   errorCode?: string;
   /** The worker's English message, a fallback for a code we do not know. */
   message?: string;
@@ -34,6 +39,8 @@ export interface AnonymizeChoices {
   outputDirectory: string;
   operator: string;
   language: string;
+  /** Set only when the user asked to be able to restore the copy later. */
+  password?: string;
 }
 
 /**
@@ -138,6 +145,7 @@ export async function anonymizeDocuments(
       operator: choices.operator,
       language: choices.language,
       detections,
+      ...(choices.password ? { password: choices.password } : {}),
     });
     if (result.event !== "result") throw new WorkerError("invalid_response");
     if (result.status === "error") {
@@ -152,6 +160,7 @@ export async function anonymizeDocuments(
         ...empty,
         status: "success",
         outputPath: result.output_path,
+        keyPath: result.key_path,
         notes: result.notes ?? [],
       });
     }

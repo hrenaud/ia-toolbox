@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnonymizationPage } from "../features/anonymization/AnonymizationPage";
+import { RestorationPage } from "../features/restoration/RestorationPage";
 import { ConversionPage } from "../features/conversion/ConversionPage";
 import { dictionaries, getInitialLocale, type Locale } from "./i18n";
 import { loadSettings, saveSettings, type Settings } from "./settings";
@@ -13,7 +14,9 @@ export function AppShell() {
   const [systemIsDark, setSystemIsDark] = useState(
     () => matchMedia("(prefers-color-scheme: dark)").matches,
   );
-  const [workflow, setWorkflow] = useState<"convert" | "anonymize">("convert");
+  const [workflow, setWorkflow] = useState<"convert" | "anonymize" | "restore">(
+    "convert",
+  );
   const dialog = useRef<HTMLDialogElement>(null);
   const settingsButton = useRef<HTMLButtonElement>(null);
   const locale = getInitialLocale(systemLocale, settings.locale);
@@ -75,7 +78,7 @@ export function AppShell() {
       <div className="workspace">
         <nav aria-label={t.workflows}>
           <p className="nav-label">{t.workflows}</p>
-          {(["convert", "anonymize"] as const).map((item) => (
+          {(["convert", "anonymize", "restore"] as const).map((item) => (
             <button
               key={item}
               aria-current={workflow === item ? "page" : undefined}
@@ -88,16 +91,10 @@ export function AppShell() {
         <main id="main" tabIndex={-1}>
           <p className="eyebrow">{t.local}</p>
           <h1>{t[workflow]}</h1>
-          <p className="description">
-            {workflow === "convert"
-              ? t.convertDescription
-              : t.anonymizeDescription}
-          </p>
-          {workflow === "convert" ? (
-            <ConversionPage locale={locale} />
-          ) : (
-            <AnonymizationPage locale={locale} />
-          )}
+          <p className="description">{t[`${workflow}Description`]}</p>
+          {workflow === "convert" && <ConversionPage locale={locale} />}
+          {workflow === "anonymize" && <AnonymizationPage locale={locale} />}
+          {workflow === "restore" && <RestorationPage locale={locale} />}
           <p className="privacy">{t.privacy}</p>
         </main>
       </div>

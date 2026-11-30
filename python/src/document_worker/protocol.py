@@ -1,7 +1,7 @@
 """JSON-lines boundary. Never include request data or exception text in errors."""
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from uuid import UUID
 
@@ -14,6 +14,7 @@ _OPERATIONS: dict[str, tuple[str, ...]] = {
     "convert": ("input_path", "output_directory"),
     "analyze": ("input_path",),
     "anonymize": ("input_path", "output_directory"),
+    "restore": ("input_path", "key_path", "output_directory"),
 }
 
 _OPERATORS = ("replace", "mask")
@@ -54,8 +55,12 @@ class Request:
     Attributes:
         language: For ``analyze``, the language the document is written in,
             and None when the caller has none to offer — the worker guesses it
-            and reports what it guessed. For ``anonymize``, the language of
-            the replacement labels, which defaults to French.
+            and reports what it guessed. For ``anonymize`` and ``restore``,
+            the language of the labels and of the output name, which defaults
+            to French.
+        password: The restore key's password: optional for ``anonymize``
+            (a key is written only with one), required for ``restore``. Kept
+            out of ``repr`` so that it cannot reach a log by accident.
     """
 
     id: str
@@ -65,6 +70,8 @@ class Request:
     operator: str = "replace"
     language: str | None = None
     detections: tuple[KeptDetection, ...] = ()
+    key_path: Path | None = None
+    password: str | None = field(default=None, repr=False)
 
 
 def parse_request(line: str) -> Request:
@@ -84,6 +91,14 @@ def parse_request(line: str) -> Request:
             "unknown_operation", "Choose a supported operation.", request_id
         )
     paths = {name: _path(data, name, request_id) for name in _OPERATIONS[operation]}
+    if operation == "restore":
+        return Request(
+            request_id,
+            operation,
+            **paths,
+            language=_choice(data, "language", _LANGUAGES, request_id),
+            password=_password(data, request_id),
+        )
     if operation != "anonymize":
         return Request(
             request_id,
@@ -100,6 +115,7 @@ def parse_request(line: str) -> Request:
         operator=_choice(data, "operator", _OPERATORS, request_id),
         language=_choice(data, "language", _LANGUAGES, request_id),
         detections=_kept_detections(data, request_id),
+        password=_password(data, request_id) if "password" in data else None,
     )
 
 
@@ -112,6 +128,13 @@ def _path(data: dict, name: str, request_id: str) -> Path:
             request_id,
         )
     return Path(value)
+
+
+def _password(data: dict, request_id: str) -> str:
+    value = data.get("password")
+    if not isinstance(value, str) or not value:
+        raise RequestError("invalid_request", "Enter the password.", request_id)
+    return value
 
 
 def _choice(data: dict, name: str, allowed: tuple[str, ...], request_id: str) -> str:

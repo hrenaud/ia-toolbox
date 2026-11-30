@@ -162,6 +162,29 @@ The copy is `originalname-anonymized` in English, `originalname-anonymise` in Fr
 original extension. An existing file is never overwritten: a numbered suffix (`-2`, `-3`) is added
 instead.
 
+## Restoring an anonymized copy
+
+Restoring is opt-in. When you anonymize with **labels** (Replace), you can tick **Allow restoring
+later** and choose a password. The app then writes a restore key next to the copy, named after it
+(`report-anonymized.docx.restore`). The key holds the original values, encrypted with your password
+(scrypt + AES-256-GCM); without the password it reveals nothing.
+
+To restore, open **Restore anonymized documents**, select the anonymized documents (and their keys,
+if they are not next to them), enter the password, and choose an output folder. A new copy is
+written (`-restored` in English, `-restaure` in French); the anonymized document is never changed.
+
+- **Share the anonymized copy, never the key.** Anyone with the key and its password can put the
+  personal data back.
+- **There is no password recovery.** A lost password means the copy can no longer be restored.
+- **Only labels can be undone.** Masked, redacted, hashed or encrypted values are not restored.
+- **Only copies made by this app can be restored.** The copy may have been edited, moved or
+  renamed: it is restored as long as every label it contains belongs to the key. Labels deleted
+  while editing are listed after the restore.
+- **The first form of a value comes back.** If "Marie Lefebvre" and "MARIE LEFEBVRE" were both
+  replaced by `[PERSON 1]`, both become "Marie Lefebvre".
+- Labels in places the format does not rewrite, such as spreadsheet formulas, are left as they are
+  and reported.
+
 ## Updates
 
 Open **Settings → Updates** and press **Check for updates**. The app only connects to GitHub when
