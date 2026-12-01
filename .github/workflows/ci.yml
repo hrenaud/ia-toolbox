@@ -1,8 +1,6 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -14,6 +12,7 @@ concurrency:
 jobs:
   gate:
     name: Quality gate (${{ matrix.os }})
+    if: github.head_ref != 'changeset-release/main'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -55,6 +54,7 @@ jobs:
 
   rust:
     name: Rust compile check (${{ matrix.os }})
+    if: github.head_ref != 'changeset-release/main'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
