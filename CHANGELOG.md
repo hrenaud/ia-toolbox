@@ -1,5 +1,11 @@
 # ia-toolbox
 
+## 0.5.1
+
+### Patch Changes
+
+- d354c64: Release automation: the version pull request now runs its checks on its own, and the release build starts from the version tag.
+
 ## 0.5.0
 
 ### Minor Changes
