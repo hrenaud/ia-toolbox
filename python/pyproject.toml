@@ -3,6 +3,7 @@ name = "document-worker"
 version = "0.1.0"
 requires-python = ">=3.11,<3.14"
 dependencies = [
+    "cryptography>=46,<51",
     "markitdown[docx,pdf,pptx,xls,xlsx]==0.1.6",
     # Both Presidio packages are pinned without extras, deliberately. Their
     # extras are where the remote-service clients live: `azure-ai-language` and

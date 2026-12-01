@@ -25,6 +25,16 @@ export type WorkerRequest =
       operator: string;
       language: string;
       detections: KeptDetection[];
+      /** Writes an encrypted restore key beside the copy (Replace only). */
+      password?: string;
+    }
+  | {
+      operation: "restore";
+      input_path: string;
+      key_path: string;
+      output_directory: string;
+      password: string;
+      language: string;
     };
 
 export interface FormatInfo {
@@ -81,6 +91,11 @@ export type WorkerResult =
       status: "success";
       output_path: string;
       notes?: string[];
+      /** Anonymization with a password: where the restore key went. */
+      key_path?: string;
+      /** Restoration: placeholders put back, and those no longer found. */
+      restored?: number;
+      missing?: string[];
     }
   | {
       id: string;
@@ -131,7 +146,10 @@ function isWrittenFile(value: Record<string, unknown>): boolean {
   return (
     typeof value.output_path === "string" &&
     value.output_path.length > 0 &&
-    (value.notes === undefined || isCodeList(value.notes))
+    (value.notes === undefined || isCodeList(value.notes)) &&
+    (value.key_path === undefined || typeof value.key_path === "string") &&
+    (value.restored === undefined || isOffset(value.restored)) &&
+    (value.missing === undefined || isCodeList(value.missing))
   );
 }
 
@@ -211,6 +229,7 @@ const EXPECTED_REPLY = {
   list_anonymization_formats: "formats",
   convert: "file",
   anonymize: "file",
+  restore: "file",
   analyze: "analysis",
 } as const;
 
@@ -253,6 +272,16 @@ function fieldsOf(request: WorkerRequest): Record<string, unknown> {
             entity_type,
           }),
         ),
+        ...(request.password ? { password: request.password } : {}),
+      };
+    case "restore":
+      return {
+        operation: request.operation,
+        input_path: request.input_path,
+        key_path: request.key_path,
+        output_directory: request.output_directory,
+        password: request.password,
+        language: request.language,
       };
   }
 }

@@ -67,7 +67,7 @@ def process_request(request):
             ],
         }
         return
-    if request.operation in ("analyze", "anonymize"):
+    if request.operation in ("analyze", "anonymize", "restore"):
         yield from process_anonymization(request)
         return
     source, directory = request.input_path, request.output_directory
@@ -89,7 +89,7 @@ def process_request(request):
 
 
 def process_anonymization(request):
-    """Run one analysis or one anonymization, reporting progress around it."""
+    """Run one analysis, anonymization or restoration, with progress around it."""
     yield {"id": request.id, "event": "progress", "percent": 0}
     # Output isolation is installed before importing detection: loading the
     # language models writes to the real stdout and stderr.
@@ -127,6 +127,20 @@ def process_anonymization(request):
                 ],
                 "notes": list(analysis.notes),
             }
+        elif request.operation == "restore":
+            restored = pipeline.restore_file(
+                request.input_path,
+                request.key_path,
+                request.output_directory,
+                request.password,
+                request.language,
+            )
+            payload = {
+                "output_path": str(restored.output_path),
+                "restored": restored.restored,
+                "missing": list(restored.missing),
+                "notes": list(restored.notes),
+            }
         else:
             written = pipeline.anonymize_file(
                 request.input_path,
@@ -134,11 +148,14 @@ def process_anonymization(request):
                 request.detections,
                 operator=request.operator,
                 language=request.language,
+                password=request.password,
             )
             payload = {
                 "output_path": str(written.output_path),
                 "notes": list(written.notes),
             }
+            if written.key_path:
+                payload["key_path"] = str(written.key_path)
     except AdapterError as error:
         yield error_result(request.id, error.code, error.message)
         return

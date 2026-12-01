@@ -58,6 +58,23 @@ it("renders named navigation and selected workflow content", async () => {
   ).toBeVisible();
 });
 
+it("offers restoring as its own workflow", async () => {
+  const user = userEvent.setup();
+  render(<AppShell />);
+  await user.click(
+    screen.getByRole("button", { name: "Restore anonymized documents" }),
+  );
+  expect(
+    screen.getByRole("heading", {
+      level: 1,
+      name: "Restore anonymized documents",
+    }),
+  ).toBeVisible();
+  expect(
+    await screen.findByRole("button", { name: "Select documents and keys" }),
+  ).toBeVisible();
+});
+
 it("keeps the shared worker alive across workflows and stops it on shutdown", async () => {
   const user = userEvent.setup();
   const view = render(<AppShell />);

@@ -414,3 +414,78 @@ it("reports startup cleanup failure without exposing process details", async () 
   await expect(error.cleanup()).resolves.toBeUndefined();
   expect(mock.kill).toHaveBeenCalledTimes(2);
 });
+
+it("sends the restore password only when there is one", async () => {
+  const client = await SidecarClient.start();
+  void client.request({
+    operation: "anonymize",
+    input_path: "/a.txt",
+    output_directory: "/out",
+    operator: "replace",
+    language: "fr",
+    detections: [],
+    password: "pw",
+  });
+  void client.request({
+    operation: "anonymize",
+    input_path: "/a.txt",
+    output_directory: "/out",
+    operator: "replace",
+    language: "fr",
+    detections: [],
+  });
+  expect(sent().password).toBe("pw");
+  expect(sent(1)).not.toHaveProperty("password");
+});
+
+it("restores a document with its key and reports what came back", async () => {
+  const client = await SidecarClient.start();
+  const run = client.request({
+    operation: "restore",
+    input_path: "/a-anonymise.txt",
+    key_path: "/a-anonymise.txt.restore",
+    output_directory: "/out",
+    password: "pw",
+    language: "fr",
+  });
+  expect(sent()).toEqual({
+    id: expect.any(String),
+    operation: "restore",
+    input_path: "/a-anonymise.txt",
+    key_path: "/a-anonymise.txt.restore",
+    output_directory: "/out",
+    password: "pw",
+    language: "fr",
+  });
+  emit({
+    id: sent().id,
+    event: "result",
+    status: "success",
+    output_path: "/out/a-anonymise-restaure.txt",
+    restored: 2,
+    missing: ["[LIEU 1]"],
+    notes: [],
+  });
+  expect(await run).toMatchObject({ restored: 2, missing: ["[LIEU 1]"] });
+});
+
+it.each([
+  { output_path: "/out/a.txt", restored: "2", missing: [], notes: [] },
+  { output_path: "/out/a.txt", restored: 2, missing: [3], notes: [] },
+  { output_path: "/out/a.txt", key_path: 4, notes: [] },
+])("validates a restoration payload: %j", async (reply) => {
+  const client = await SidecarClient.start();
+  const run = client.request({
+    operation: "restore",
+    input_path: "/a.txt",
+    key_path: "/a.txt.restore",
+    output_directory: "/out",
+    password: "pw",
+    language: "fr",
+  });
+  const check = expect(run).rejects.toMatchObject({
+    code: "invalid_response",
+  });
+  emit({ id: sent().id, event: "result", status: "success", ...reply });
+  await check;
+});

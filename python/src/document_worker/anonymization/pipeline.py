@@ -8,20 +8,30 @@ document is read twice, which is the point — a document edited or moved while
 the user was reviewing it is noticed at write time instead of producing a copy
 of content that no longer exists.
 
+``restore_file`` is the way back, for a copy written with a restore key.
+
 Failures are ``AdapterError``, which already carries the code the UI translates.
 No failure carries a path, a detection or a library message.
 """
 
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from document_worker.anonymization.model import AdapterError, Detection, TextUnit
+from document_worker.anonymization.model import (
+    AdapterError,
+    Detection,
+    Edit,
+    TextUnit,
+)
 from document_worker.protocol import KeptDetection
 
 # The copy's name says what it is, in the user's language, and keeps the source
 # extension: an anonymized DOCX is still a DOCX.
 _SUFFIXES = {"fr": "-anonymise", "en": "-anonymized"}
+_RESTORED_SUFFIXES = {"fr": "-restaure", "en": "-restored"}
+KEY_SUFFIX = ".restore"
 
 _STALE = "The document changed since it was analyzed. Analyze it again, then retry."
 
@@ -46,9 +56,27 @@ class Analysis:
 
 @dataclass(frozen=True)
 class Written:
-    """The copy that was written, and what it does not cover."""
+    """The copy that was written, its restore key if any, and what it misses."""
 
     output_path: Path
+    notes: tuple[str, ...]
+    key_path: Path | None = None
+
+
+@dataclass(frozen=True)
+class Restored:
+    """
+    A restored copy and what the user should check in it.
+
+    Attributes:
+        restored: How many placeholder occurrences were given their value back.
+        missing: Placeholders of the key the document no longer contains —
+            deleted while it was edited. Labels only, never values.
+    """
+
+    output_path: Path
+    restored: int
+    missing: tuple[str, ...]
     notes: tuple[str, ...]
 
 
@@ -92,6 +120,7 @@ def anonymize_file(
     kept: Iterable[KeptDetection],
     operator: str = "replace",
     language: str = "fr",
+    password: str | None = None,
 ) -> Written:
     """
     Write an anonymized copy, replacing only what the user kept.
@@ -102,9 +131,11 @@ def anonymize_file(
         kept: The detections the user kept, in their units' offset spaces.
         operator: "replace" or "mask".
         language: Language of the placeholders and of the copy's name.
+        password: When given, also write an encrypted restore key next to the
+            copy. Replace only: a mask cannot be reversed.
 
     Returns:
-        The path written and the notes about content the copy does not cover.
+        The paths written and the notes about content the copy does not cover.
 
     Raises:
         AdapterError: The document or the folder cannot be used, or the kept
@@ -114,6 +145,10 @@ def anonymize_file(
 
     if operator not in ("replace", "mask"):
         raise AdapterError("invalid_request", "Choose a supported operator.")
+    if password is not None and operator != "replace":
+        raise AdapterError(
+            "invalid_request", "Only labelled placeholders can be restored."
+        )
 
     adapter = _adapter_for(input_path)
     if not output_directory.is_dir():
@@ -129,7 +164,123 @@ def anonymize_file(
         else operators.mask(detections)
     )
 
-    output_path = _output_path(output_directory, input_path, language)
+    output_path = _output_path(
+        output_directory, input_path, _SUFFIXES[language], keyed=password is not None
+    )
+    _write(adapter, input_path, edits, output_path)
+    if password is None:
+        return Written(output_path, extraction.notes)
+
+    from document_worker.anonymization.restore_key import write_key
+
+    # One value, one placeholder: the key keeps the first form it was seen in.
+    placeholders: dict[str, str] = {}
+    for detection, edit in zip(detections, edits):
+        placeholders.setdefault(edit.replacement, detection.text)
+    key_path = output_path.with_name(output_path.name + KEY_SUFFIX)
+    try:
+        write_key(key_path, placeholders, password)
+    except OSError as error:
+        # A copy whose key was promised but not written cannot be restored.
+        output_path.unlink(missing_ok=True)
+        raise AdapterError(
+            "write_failed", "Could not write to the output folder."
+        ) from error
+    return Written(output_path, extraction.notes, key_path)
+
+
+def restore_file(
+    input_path: Path,
+    key_path: Path,
+    output_directory: Path,
+    password: str,
+    language: str = "fr",
+) -> Restored:
+    """
+    Write a copy of an anonymized document with its placeholders' values back.
+
+    The document may have been edited or renamed since it was anonymized. It
+    is accepted only when it holds at least one placeholder and every
+    placeholder in it belongs to the key: that is what stops a key being used
+    on another document.
+
+    Arguments:
+        input_path: The anonymized document, never written to.
+        key_path: Its restore key.
+        output_directory: Where the restored copy goes.
+        password: The key's password. Never logged or reported.
+        language: Language of the restored copy's name.
+
+    Raises:
+        AdapterError: The document, the key or the folder cannot be used, or
+            the document does not belong to this key.
+    """
+    from document_worker.anonymization.restore_key import read_key
+
+    adapter = _adapter_for(input_path)
+    if not output_directory.is_dir():
+        raise AdapterError(
+            "invalid_output_directory", "Select an existing output folder."
+        )
+    placeholders = read_key(key_path, password)
+    extraction = adapter.extract(input_path)
+
+    pattern = _placeholder_pattern(placeholders)
+    found = {
+        match.group(0)
+        for unit in extraction.units
+        for match in pattern.finditer(unit.text)
+    }
+    if not found:
+        raise AdapterError(
+            "not_anonymized", "This document holds no placeholder to restore."
+        )
+    if not found <= placeholders.keys():
+        raise AdapterError(
+            "restore_key_mismatch", "This document was not anonymized with this key."
+        )
+
+    edits = [
+        Edit(unit.id, match.start(), match.end(), placeholders[match.group(0)])
+        for unit in extraction.units
+        if unit.rewritable
+        for match in pattern.finditer(unit.text)
+    ]
+    notes = extraction.notes
+    if any(
+        not unit.rewritable and pattern.search(unit.text) for unit in extraction.units
+    ):
+        notes += ("placeholders_not_rewritable",)
+
+    output_path = _output_path(
+        output_directory, input_path, _RESTORED_SUFFIXES[language]
+    )
+    _write(adapter, input_path, edits, output_path)
+    return Restored(
+        output_path,
+        restored=len(edits),
+        missing=tuple(name for name in placeholders if name not in found),
+        notes=notes,
+    )
+
+
+def _placeholder_pattern(placeholders: dict[str, str]) -> re.Pattern:
+    """
+    Match every placeholder-shaped token: ``[LABEL n]`` with a label of either
+    language, or of this key. A token from another key is matched too, which is
+    how such a document is refused.
+    """
+    from document_worker.anonymization.operators import known_labels
+
+    labels = known_labels() | {
+        name[1:].rsplit(" ", 1)[0] for name in placeholders if name.startswith("[")
+    }
+    alternatives = "|".join(re.escape(label) for label in sorted(labels, key=len)[::-1])
+    return re.compile(rf"\[(?:{alternatives}) \d+\]")
+
+
+def _write(adapter, input_path: Path, edits: list[Edit], output_path: Path) -> None:
+    """Apply ``edits`` to a copy, leaving nothing behind when that fails."""
     try:
         adapter.apply(input_path, edits, output_path)
     except ValueError as error:
@@ -141,8 +292,6 @@ def anonymize_file(
         raise AdapterError(
             "write_failed", "Could not write to the output folder."
         ) from error
-
-    return Written(output_path, extraction.notes)
 
 
 def _adapter_for(input_path: Path):
@@ -206,16 +355,26 @@ def _resolve(units: list[TextUnit], kept: Iterable[KeptDetection]) -> list[Detec
     return resolved
 
 
-def _output_path(output_directory: Path, source: Path, language: str) -> Path:
+def _output_path(
+    output_directory: Path, source: Path, suffix: str, keyed: bool = False
+) -> Path:
     """
     Name the copy, never taking a name that is already on disk.
 
     An existing file is never overwritten and the source is never written to.
+    With ``keyed``, the name is also free for the key, which is named after the
+    copy so the two are paired by name.
     """
-    stem = f"{source.stem}{_SUFFIXES[language]}"
+
+    def taken(path: Path) -> bool:
+        return path.exists() or (
+            keyed and path.with_name(path.name + KEY_SUFFIX).exists()
+        )
+
+    stem = f"{source.stem}{suffix}"
     candidate = output_directory / f"{stem}{source.suffix}"
     counter = 2
-    while candidate.exists():
+    while taken(candidate):
         candidate = output_directory / f"{stem}-{counter}{source.suffix}"
         counter += 1
     return candidate

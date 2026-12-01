@@ -188,6 +188,37 @@ describe("anonymizeDocuments", () => {
     });
   });
 
+  it("asks for a restore key only with a password", async () => {
+    request.mockResolvedValue({
+      id: "x",
+      event: "result",
+      status: "success",
+      output_path: "/out/a-anonymise.txt",
+      key_path: "/out/a-anonymise.txt.restore",
+      notes: [],
+    });
+    const { updates, onUpdate } = collect();
+
+    await anonymizeDocuments(
+      [{ inputPath: "/a.txt", detections: kept }],
+      {
+        outputDirectory: "/out",
+        operator: "replace",
+        language: "fr",
+        password: "pw",
+      },
+      onUpdate,
+    );
+
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ password: "pw" }),
+    );
+    expect(updates.at(-1)).toMatchObject({
+      status: "success",
+      keyPath: "/out/a-anonymise.txt.restore",
+    });
+  });
+
   it("skips a document the user kept nothing in", async () => {
     await anonymizeDocuments(
       [{ inputPath: "/a.txt", detections: [] }],

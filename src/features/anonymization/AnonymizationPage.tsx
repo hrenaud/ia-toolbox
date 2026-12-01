@@ -4,6 +4,7 @@ import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { dictionaries, type Locale } from "../../app/i18n";
 import type { FormatInfo, KeptDetection } from "../../app/worker/sidecarClient";
 import {
+  KEY_SUFFIX,
   analyzeDocuments,
   anonymizeDocuments,
   loadAnonymizationFormats,
@@ -52,6 +53,9 @@ export function AnonymizationPage({ locale }: AnonymizationPageProps) {
   const [selection, setSelection] = useState<Selection>({});
   const [typeChoices, setTypeChoices] = useState<TypeChoices>({});
   const [operator, setOperator] = useState("replace");
+  const [allowRestore, setAllowRestore] = useState(false);
+  const [password, setPassword] = useState("");
+  const [passwordConfirm, setPasswordConfirm] = useState("");
   const [results, setResults] = useState<AnalyzedDocument[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState("");
@@ -308,7 +312,7 @@ export function AnonymizationPage({ locale }: AnonymizationPageProps) {
       })
       .filter((document) => document.detections.length > 0);
 
-    if (pending.length === 0 || !outputDirectory) return;
+    if (pending.length === 0 || !outputDirectory || !passwordReady) return;
 
     setPhase("writing");
     setError(null);
@@ -318,7 +322,12 @@ export function AnonymizationPage({ locale }: AnonymizationPageProps) {
     try {
       await anonymizeDocuments(
         pending,
-        { outputDirectory, operator, language: locale },
+        {
+          outputDirectory,
+          operator,
+          language: locale,
+          ...(restoreOn ? { password } : {}),
+        },
         (document) => {
           upsert(setResults, document);
           setStatusMessage(
@@ -334,6 +343,10 @@ export function AnonymizationPage({ locale }: AnonymizationPageProps) {
       reportBlockingError(
         err instanceof Error ? err.message : t["anonymization.unknownError"],
       );
+    } finally {
+      // The password is needed for this one call only.
+      setPassword("");
+      setPasswordConfirm("");
     }
   };
 
@@ -342,6 +355,11 @@ export function AnonymizationPage({ locale }: AnonymizationPageProps) {
     path.toLowerCase().endsWith(".pdf"),
   );
   const inSelection = phase === "select" || phase === "analyzing";
+  // Only labels can be undone: masking leaves nothing to anchor a value on.
+  const restoreOn = allowRestore && operator === "replace";
+  const mismatch = passwordConfirm !== "" && password !== passwordConfirm;
+  const passwordReady =
+    !restoreOn || (password !== "" && password === passwordConfirm);
 
   return (
     <div className="anonymization-page">
@@ -573,6 +591,14 @@ export function AnonymizationPage({ locale }: AnonymizationPageProps) {
                       "{name}",
                       anonymizedName(document.inputPath, locale),
                     )}
+                    {restoreOn && (
+                      <span className="key-preview">
+                        {t["anonymization.keyFile"].replace(
+                          "{name}",
+                          `${anonymizedName(document.inputPath, locale)}${KEY_SUFFIX}`,
+                        )}
+                      </span>
+                    )}
                   </p>
                 )}
             </section>
@@ -594,10 +620,62 @@ export function AnonymizationPage({ locale }: AnonymizationPageProps) {
             ))}
           </fieldset>
 
+          <fieldset className="restore-choice">
+            <label>
+              <input
+                type="checkbox"
+                checked={restoreOn}
+                disabled={operator !== "replace"}
+                onChange={(event) => setAllowRestore(event.target.checked)}
+                aria-describedby="restore-help"
+              />
+              <span>{t["anonymization.allowRestore"]}</span>
+            </label>
+            {operator !== "replace" && (
+              <p id="restore-help" className="field-help">
+                {t["anonymization.restoreLabelsOnly"]}
+              </p>
+            )}
+            {restoreOn && (
+              <>
+                <p id="restore-help" className="warning">
+                  {t["anonymization.passwordWarning"]}
+                </p>
+                <label className="password-field">
+                  {t["anonymization.password"]}
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                  />
+                </label>
+                <label className="password-field">
+                  {t["anonymization.passwordConfirm"]}
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    value={passwordConfirm}
+                    aria-invalid={mismatch}
+                    aria-describedby={
+                      mismatch ? "password-mismatch" : undefined
+                    }
+                    onChange={(event) => setPasswordConfirm(event.target.value)}
+                  />
+                </label>
+                {mismatch && (
+                  <p id="password-mismatch" className="document-error">
+                    {t["anonymization.passwordMismatch"]}
+                  </p>
+                )}
+              </>
+            )}
+          </fieldset>
+
           <button
             className="primary"
             onClick={() => void handleAnonymize()}
-            disabled={kept === 0 || phase === "writing"}
+            disabled={kept === 0 || phase === "writing" || !passwordReady}
           >
             {phase === "writing"
               ? t["anonymization.writing"]
@@ -633,6 +711,11 @@ export function AnonymizationPage({ locale }: AnonymizationPageProps) {
                   <p className="output-file">
                     {t["anonymization.outputPath"]}{" "}
                     <code>{document.outputPath}</code>
+                  </p>
+                )}
+                {document.keyPath && (
+                  <p className="output-file">
+                    {t["anonymization.keyPath"]} <code>{document.keyPath}</code>
                   </p>
                 )}
                 {document.status === "error" && (

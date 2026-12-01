@@ -617,3 +617,133 @@ describe("the document list", () => {
     ).toBeVisible();
   });
 });
+
+/**
+ * Restoring later is opt-in, and only labels can be undone. The password has
+ * no recovery, so it is typed twice and the user is told before confirming.
+ */
+describe("allowing a restore later", () => {
+  async function keepJean() {
+    await reachReview();
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: /Jean Dupont/ }),
+    );
+  }
+
+  function allowRestore() {
+    return screen.getByRole("checkbox", {
+      name: fr["anonymization.allowRestore"],
+    });
+  }
+
+  function confirmButton() {
+    return screen.getByRole("button", { name: fr["anonymization.confirm"] });
+  }
+
+  it("is off by default and sends no password", async () => {
+    await keepJean();
+
+    expect(allowRestore()).not.toBeChecked();
+    expect(
+      screen.queryByLabelText(fr["anonymization.password"]),
+    ).not.toBeInTheDocument();
+    await userEvent.click(confirmButton());
+
+    await waitFor(() => expect(api.anonymizeDocuments).toHaveBeenCalled());
+    expect(
+      vi.mocked(api.anonymizeDocuments).mock.calls[0][1],
+    ).not.toHaveProperty("password");
+  });
+
+  it("cannot be ticked with masking", async () => {
+    await keepJean();
+    await userEvent.click(allowRestore());
+
+    await userEvent.click(
+      screen.getByRole("radio", { name: fr["anonymization.operator.mask"] }),
+    );
+
+    expect(allowRestore()).toBeDisabled();
+    expect(allowRestore()).not.toBeChecked();
+    expect(
+      screen.getByText(fr["anonymization.restoreLabelsOnly"]),
+    ).toBeVisible();
+  });
+
+  it("asks for the password twice and warns there is no recovery", async () => {
+    await keepJean();
+    await userEvent.click(allowRestore());
+
+    expect(screen.getByText(fr["anonymization.passwordWarning"])).toBeVisible();
+    expect(confirmButton()).toBeDisabled();
+
+    await userEvent.type(
+      screen.getByLabelText(fr["anonymization.password"]),
+      "secret",
+    );
+    await userEvent.type(
+      screen.getByLabelText(fr["anonymization.passwordConfirm"]),
+      "secreT",
+    );
+
+    expect(
+      screen.getByText(fr["anonymization.passwordMismatch"]),
+    ).toBeVisible();
+    expect(confirmButton()).toBeDisabled();
+  });
+
+  it("sends the password and names the key before writing", async () => {
+    await keepJean();
+    await userEvent.click(allowRestore());
+    await userEvent.type(
+      screen.getByLabelText(fr["anonymization.password"]),
+      "secret",
+    );
+    await userEvent.type(
+      screen.getByLabelText(fr["anonymization.passwordConfirm"]),
+      "secret",
+    );
+
+    expect(
+      screen.getByText(
+        fr["anonymization.keyFile"].replace(
+          "{name}",
+          "rapport-anonymise.docx.restore",
+        ),
+      ),
+    ).toBeVisible();
+    await userEvent.click(confirmButton());
+
+    await waitFor(() => expect(api.anonymizeDocuments).toHaveBeenCalled());
+    expect(vi.mocked(api.anonymizeDocuments).mock.calls[0][1]).toEqual({
+      outputDirectory: "/out",
+      operator: "replace",
+      language: "fr",
+      password: "secret",
+    });
+  });
+
+  it("shows where the key went", async () => {
+    vi.mocked(api.anonymizeDocuments).mockImplementation(
+      async (documents, _choices, onUpdate) => {
+        for (const document of documents) {
+          onUpdate({
+            inputPath: document.inputPath,
+            status: "success",
+            units: [],
+            detections: [],
+            notes: [],
+            outputPath: "/out/rapport-anonymise.docx",
+            keyPath: "/out/rapport-anonymise.docx.restore",
+          });
+        }
+      },
+    );
+    await keepJean();
+    await userEvent.click(confirmButton());
+
+    expect(
+      await screen.findByText("/out/rapport-anonymise.docx.restore"),
+    ).toBeVisible();
+  });
+});

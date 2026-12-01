@@ -598,3 +598,149 @@ for identifier in (-11, -12):
     assert process.returncode == 0
     assert process.stderr == ""
     assert json.loads(process.stdout)["id"] == discovery["id"]
+
+
+class TestRestorationRequests:
+    """The password reaches the worker and nowhere else."""
+
+    def accepted(self, operation, **fields):
+        return parse_request(json.dumps(request(operation, **fields)))
+
+    def refused(self, operation, **fields):
+        with pytest.raises(RequestError) as failure:
+            self.accepted(operation, **fields)
+        return failure.value
+
+    def restore(self, **fields):
+        return {
+            "input_path": str(A_FILE),
+            "key_path": str(A_FOLDER / "dossier.txt.restore"),
+            "output_directory": str(A_FOLDER),
+            "password": "correct horse",
+            **fields,
+        }
+
+    def test_anonymize_takes_an_optional_password(self):
+        fields = {
+            "input_path": str(A_FILE),
+            "output_directory": str(A_FOLDER),
+            "detections": [],
+        }
+
+        assert self.accepted("anonymize", **fields).password is None
+        assert self.accepted("anonymize", **fields, password="pw").password == "pw"
+
+    @pytest.mark.parametrize("password", ["", 42, None])
+    def test_a_password_must_be_a_non_empty_string(self, password):
+        error = self.refused(
+            "anonymize",
+            input_path=str(A_FILE),
+            output_directory=str(A_FOLDER),
+            detections=[],
+            password=password,
+        )
+
+        assert error.code == "invalid_request"
+
+    def test_restore_carries_its_paths_and_password(self):
+        parsed = self.accepted("restore", **self.restore(language="en"))
+
+        assert parsed.key_path == A_FOLDER / "dossier.txt.restore"
+        assert parsed.password == "correct horse"
+        assert parsed.language == "en"
+
+    def test_restore_defaults_to_french(self):
+        assert self.accepted("restore", **self.restore()).language == "fr"
+
+    @pytest.mark.parametrize(
+        "fields,code",
+        [
+            ({"key_path": "relative.restore"}, "invalid_path"),
+            ({"password": ""}, "invalid_request"),
+        ],
+    )
+    def test_restore_refuses_what_is_not_exactly_right(self, fields, code):
+        assert self.refused("restore", **self.restore(**fields)).code == code
+
+    def test_the_password_is_never_echoed(self):
+        parsed = self.accepted("restore", **self.restore())
+        error = self.refused("restore", **self.restore(language="de"))
+
+        assert "correct horse" not in repr(parsed)
+        assert "correct horse" not in error.message
+
+
+def test_anonymize_with_a_key_then_restore(tmp_path):
+    """Both directions through the worker, and the password in neither output."""
+    source = tmp_path / "dossier.txt"
+    source.write_text("Transmis à Marie Lefebvre.\n", encoding="utf-8")
+    password = "une phrase secrète"
+
+    first = messages(request("analyze", input_path=str(source)))[-1]
+    found = next(i for i in first["detections"] if i["text"] == "Marie Lefebvre")
+    kept = {k: found[k] for k in ("unit_id", "start", "end", "entity_type")}
+
+    process = run_worker(
+        [
+            json.dumps(
+                request(
+                    "anonymize",
+                    input_path=str(source),
+                    output_directory=str(tmp_path),
+                    detections=[kept],
+                    password=password,
+                )
+            )
+        ]
+    )
+    anonymized = json.loads(process.stdout.splitlines()[-1])
+    assert anonymized["status"] == "success", anonymized
+    assert anonymized["key_path"] == str(tmp_path / "dossier-anonymise.txt.restore")
+
+    process = run_worker(
+        [
+            json.dumps(
+                request(
+                    "restore",
+                    input_path=anonymized["output_path"],
+                    key_path=anonymized["key_path"],
+                    output_directory=str(tmp_path),
+                    password=password,
+                )
+            )
+        ]
+    )
+    assert password not in process.stdout
+    restored = json.loads(process.stdout.splitlines()[-1])
+    assert restored == {
+        "id": restored["id"],
+        "event": "result",
+        "status": "success",
+        "output_path": str(tmp_path / "dossier-anonymise-restaure.txt"),
+        "restored": 1,
+        "missing": [],
+        "notes": [],
+    }
+    assert (
+        Path(restored["output_path"]).read_text(encoding="utf-8")
+        == "Transmis à Marie Lefebvre.\n"
+    )
+
+
+def test_a_wrong_password_is_a_per_file_error(tmp_path):
+    source = tmp_path / "a.txt"
+    source.write_text("[PERSONNE 1]", encoding="utf-8")
+    key = tmp_path / "a.txt.restore"
+    key.write_text("{}", encoding="utf-8")
+
+    result = messages(
+        request(
+            "restore",
+            input_path=str(source),
+            key_path=str(key),
+            output_directory=str(tmp_path),
+            password="pw",
+        )
+    )[-1]
+
+    assert result["error_code"] == "invalid_restore_key"

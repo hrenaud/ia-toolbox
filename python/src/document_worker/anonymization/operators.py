@@ -1,10 +1,10 @@
 """
 What replaces a detected entity.
 
-Both operators are pure functions from detections to edits. They hold the
-mapping from source value to placeholder in memory for the length of one call
-and never write it anywhere: a saved mapping would be a re-identification key,
-which is the one artefact an anonymization tool must not leave on disk.
+Both operators are pure functions from detections to edits and write nothing.
+A saved mapping is a re-identification key, so the only place one is written is
+the opt-in, password-encrypted restore key (``restore_key.py``), and only for
+Replace: a mask cannot be reversed.
 """
 
 from collections.abc import Iterable
@@ -42,6 +42,11 @@ _LABELS = {
         "DATE_TIME": "DATE",
     },
 }
+
+
+def known_labels() -> set[str]:
+    """Every placeholder label, in both languages."""
+    return {label for labels in _LABELS.values() for label in labels.values()}
 
 
 def replace(detections: Iterable[Detection], language: str = "fr") -> list[Edit]:

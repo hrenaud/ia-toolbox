@@ -9,6 +9,9 @@ export const en = {
     "Turn documents into readable Markdown for your notes and writing.",
   anonymizeDescription:
     "Review personal information and create an anonymized copy of your documents.",
+  restore: "Restore anonymized documents",
+  restoreDescription:
+    "Put the original information back into a copy you anonymized, using its restore key and password.",
   local: "Designed for local processing",
   privacy: "Your documents stay on your computer.",
   settings: "Settings",
@@ -179,6 +182,16 @@ export const en = {
   "anonymization.operator": "Replace with",
   "anonymization.operator.replace": "A label, such as [PERSON 1]",
   "anonymization.operator.mask": "Characters, such as ●●●●●",
+  "anonymization.allowRestore": "Allow restoring this document later",
+  "anonymization.restoreLabelsOnly":
+    "Only copies with labels can be restored. Characters cannot be turned back into names.",
+  "anonymization.password": "Password",
+  "anonymization.passwordConfirm": "Confirm the password",
+  "anonymization.passwordMismatch": "The two passwords are not the same.",
+  "anonymization.passwordWarning":
+    "A restore key is saved beside the copy, locked with this password. A forgotten password cannot be recovered: the data could then no longer be restored. Share the copy, never the key.",
+  "anonymization.keyFile": "Restore key: {name}",
+  "anonymization.keyPath": "Restore key: ",
   "anonymization.confirm": "Create the anonymized copy",
   "anonymization.confirmFile": "Will be written as {name}",
   "anonymization.writing": "Writing the copies...",
@@ -219,4 +232,62 @@ export const en = {
     "This request could not be processed. Start over from the file selection.",
   "anonymization.failure.write_failed":
     "The copy could not be written. Check that you can write to the output folder.",
+  // Restauration / Restoration
+  "restoration.supportedFormats": "Documents that can be restored",
+  "restoration.selectFiles": "Select documents and keys",
+  "restoration.dragHint":
+    "or drop the anonymized documents and their .restore keys here",
+  "restoration.selectedFiles": "Documents to restore",
+  "restoration.keyFor": "Restore key: {name}",
+  "restoration.chooseKey": "Choose another key for",
+  "restoration.selectKey": "Select the restore key",
+  "restoration.removeFile": "Remove",
+  "restoration.password": "Restore key password",
+  "restoration.passwordHelp":
+    "The password chosen when the copy was anonymized. It is used for this restore only and is not kept.",
+  "restoration.selectOutput": "Select output folder",
+  "restoration.changeOutput": "Change output folder",
+  "restoration.outputPath": "Saved to:",
+  "restoration.outputHelp":
+    "The restored copy is written here. The anonymized document is never changed.",
+  "restoration.restore": "Restore",
+  "restoration.restoring": "Restoring…",
+  "restoration.restored": "Restore finished",
+  "restoration.restoredCount": "{count} placeholders replaced",
+  "restoration.missing":
+    "Not found in the document (maybe deleted while editing): {list}",
+  "restoration.errorPrefix": "Error:",
+  "restoration.unknownError": "Something went wrong. Try again.",
+  "restoration.fileSelectError": "The files could not be selected. Try again.",
+  "restoration.outputSelectError":
+    "The folder could not be selected. Try again.",
+  "restoration.formatLoadError":
+    "The supported formats could not be loaded. Restart the application.",
+  "restoration.closeError": "Close the error",
+  "restoration.back": "Restore other documents",
+  "restoration.status.restoring": "Restoring",
+  "restoration.status.success": "Restored",
+  "restoration.status.error": "Error",
+  "restoration.note.placeholders_not_rewritable":
+    "Some placeholders sit in places this format does not rewrite, such as formulas. They were left as they are.",
+  "restoration.failure.restore_key_not_found":
+    "No restore key was found next to this document. Use “Choose another key” to select its .restore file.",
+  "restoration.failure.invalid_restore_key":
+    "The selected file is not a restore key. Choose the .restore file written with the anonymized copy.",
+  "restoration.failure.restore_key_locked":
+    "The password is wrong or the restore key is damaged. Check the password and try again.",
+  "restoration.failure.not_anonymized":
+    "This document contains no placeholders to restore. Only copies anonymized with labels by this application can be restored.",
+  "restoration.failure.restore_key_mismatch":
+    "This document does not match the restore key: it contains placeholders the key does not know. Choose the key written with this copy.",
+  "restoration.failure.invalid_output_directory":
+    "The output folder is no longer available. Select another folder.",
+  "restoration.failure.write_failed":
+    "The restored copy could not be written. Check that you can write to the output folder.",
+  "restoration.failure.invalid_request":
+    "This request could not be processed. Start over from the file selection.",
+  "restoration.failure.unsupported_format":
+    "This format cannot be restored. Choose one of the formats listed above.",
+  "restoration.failure.input_not_found":
+    "This file cannot be found. It may have been moved or renamed.",
 };

@@ -11,6 +11,9 @@ export const fr: Record<keyof typeof en, string> = {
     "Transformez vos documents en Markdown pour vos notes et vos rédactions.",
   anonymizeDescription:
     "Vérifiez les informations personnelles et créez une copie anonymisée de vos documents.",
+  restore: "Restaurer des documents anonymisés",
+  restoreDescription:
+    "Remettez les informations d’origine dans une copie que vous avez anonymisée, avec sa clé de restauration et son mot de passe.",
   local: "Conçu pour un traitement local",
   privacy: "Vos documents restent sur votre ordinateur.",
   settings: "Paramètres",
@@ -187,6 +190,17 @@ export const fr: Record<keyof typeof en, string> = {
   "anonymization.operator": "Remplacer par",
   "anonymization.operator.replace": "Une étiquette, comme [PERSONNE 1]",
   "anonymization.operator.mask": "Des caractères, comme ●●●●●",
+  "anonymization.allowRestore": "Permettre de restaurer ce document plus tard",
+  "anonymization.restoreLabelsOnly":
+    "Seules les copies avec étiquettes peuvent être restaurées. Des caractères ne redeviennent pas des noms.",
+  "anonymization.password": "Mot de passe",
+  "anonymization.passwordConfirm": "Confirmer le mot de passe",
+  "anonymization.passwordMismatch":
+    "Les deux mots de passe ne sont pas identiques.",
+  "anonymization.passwordWarning":
+    "Une clé de restauration est enregistrée à côté de la copie, verrouillée par ce mot de passe. Un mot de passe oublié ne peut pas être récupéré : les données ne pourraient alors plus être restaurées. Partagez la copie, jamais la clé.",
+  "anonymization.keyFile": "Clé de restauration : {name}",
+  "anonymization.keyPath": "Clé de restauration : ",
   "anonymization.confirm": "Créer la copie anonymisée",
   "anonymization.confirmFile": "Sera écrite sous le nom {name}",
   "anonymization.writing": "Écriture des copies…",
@@ -227,4 +241,63 @@ export const fr: Record<keyof typeof en, string> = {
     "Cette demande n’a pas pu être traitée. Reprenez depuis la sélection des fichiers.",
   "anonymization.failure.write_failed":
     "La copie n’a pas pu être écrite. Vérifiez que vous pouvez écrire dans le dossier de sortie.",
+  // Restauration / Restoration
+  "restoration.supportedFormats": "Documents pouvant être restaurés",
+  "restoration.selectFiles": "Sélectionner les documents et les clés",
+  "restoration.dragHint":
+    "ou déposez ici les documents anonymisés et leurs clés .restore",
+  "restoration.selectedFiles": "Documents à restaurer",
+  "restoration.keyFor": "Clé de restauration : {name}",
+  "restoration.chooseKey": "Choisir une autre clé pour",
+  "restoration.selectKey": "Sélectionner la clé de restauration",
+  "restoration.removeFile": "Retirer",
+  "restoration.password": "Mot de passe de la clé de restauration",
+  "restoration.passwordHelp":
+    "Le mot de passe choisi lors de l’anonymisation de la copie. Il ne sert qu’à cette restauration et n’est pas conservé.",
+  "restoration.selectOutput": "Sélectionner le dossier de sortie",
+  "restoration.changeOutput": "Changer le dossier de sortie",
+  "restoration.outputPath": "Enregistré dans :",
+  "restoration.outputHelp":
+    "La copie restaurée est écrite ici. Le document anonymisé n’est jamais modifié.",
+  "restoration.restore": "Restaurer",
+  "restoration.restoring": "Restauration…",
+  "restoration.restored": "Restauration terminée",
+  "restoration.restoredCount": "{count} libellés remplacés",
+  "restoration.missing":
+    "Absents du document (peut-être supprimés lors d’une modification) : {list}",
+  "restoration.errorPrefix": "Erreur :",
+  "restoration.unknownError": "Une erreur est survenue. Réessayez.",
+  "restoration.fileSelectError":
+    "Les fichiers n’ont pas pu être sélectionnés. Réessayez.",
+  "restoration.outputSelectError":
+    "Le dossier n’a pas pu être sélectionné. Réessayez.",
+  "restoration.formatLoadError":
+    "Les formats pris en charge n’ont pas pu être chargés. Redémarrez l’application.",
+  "restoration.closeError": "Fermer l’erreur",
+  "restoration.back": "Restaurer d’autres documents",
+  "restoration.status.restoring": "Restauration",
+  "restoration.status.success": "Restauré",
+  "restoration.status.error": "Erreur",
+  "restoration.note.placeholders_not_rewritable":
+    "Certains libellés se trouvent à des endroits que ce format ne réécrit pas, comme des formules. Ils ont été laissés tels quels.",
+  "restoration.failure.restore_key_not_found":
+    "Aucune clé de restauration n’a été trouvée à côté de ce document. Utilisez « Choisir une autre clé » pour sélectionner son fichier .restore.",
+  "restoration.failure.invalid_restore_key":
+    "Le fichier choisi n’est pas une clé de restauration. Choisissez le fichier .restore écrit avec la copie anonymisée.",
+  "restoration.failure.restore_key_locked":
+    "Le mot de passe est incorrect ou la clé de restauration est endommagée. Vérifiez le mot de passe et réessayez.",
+  "restoration.failure.not_anonymized":
+    "Ce document ne contient aucun libellé à restaurer. Seules les copies anonymisées avec des libellés par cette application peuvent être restaurées.",
+  "restoration.failure.restore_key_mismatch":
+    "Ce document ne correspond pas à la clé : il contient des libellés que la clé ne connaît pas. Choisissez la clé écrite avec cette copie.",
+  "restoration.failure.invalid_output_directory":
+    "Le dossier de sortie n’est plus disponible. Sélectionnez un autre dossier.",
+  "restoration.failure.write_failed":
+    "La copie restaurée n’a pas pu être écrite. Vérifiez que vous pouvez écrire dans le dossier de sortie.",
+  "restoration.failure.invalid_request":
+    "Cette demande n’a pas pu être traitée. Reprenez depuis la sélection des fichiers.",
+  "restoration.failure.unsupported_format":
+    "Ce format ne peut pas être restauré. Choisissez un des formats listés ci-dessus.",
+  "restoration.failure.input_not_found":
+    "Ce fichier est introuvable. Il a peut-être été déplacé ou renommé.",
 };
