@@ -1,5 +1,15 @@
 # ia-toolbox
 
+## 0.5.0
+
+### Minor Changes
+
+- 0b46da9: Restore anonymized copies: when anonymizing with labels, optionally write a password-protected restore key next to the copy, then put the original values back from the new "Restore anonymized documents" workflow.
+
+### Patch Changes
+
+- 816451a: Settings dialog: themed, full-width language and appearance lists, a separated updates section and a close button set apart from it.
+
 ## 0.4.0
 
 ### Minor Changes
