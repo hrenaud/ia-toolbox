@@ -1,5 +1,11 @@
 # ia-toolbox
 
+## 0.5.2
+
+### Patch Changes
+
+- ba9af6a: CI no longer repeats its checks after a merge into `main` or on the version pull request.
+
 ## 0.5.1
 
 ### Patch Changes
