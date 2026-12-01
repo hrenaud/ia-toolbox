@@ -111,7 +111,9 @@ describe("in-app updates", () => {
     expect(tauriConfig.plugins?.updater?.endpoints).toEqual([
       "https://github.com/hrenaud/ia-toolbox/releases/latest/download/latest.json",
     ]);
-    expect(tauriConfig.plugins?.updater?.pubkey).toMatch(/^[A-Za-z0-9+/=]{40,}$/);
+    expect(tauriConfig.plugins?.updater?.pubkey).toMatch(
+      /^[A-Za-z0-9+/=]{40,}$/,
+    );
   });
 
   // Producing updater artifacts requires the private signing key, and the
@@ -122,6 +124,29 @@ describe("in-app updates", () => {
     expect(releaseConfig.bundle.createUpdaterArtifacts).toBe(true);
     expect(read(".github/workflows/release.yml")).toContain(
       "--config src-tauri/tauri.release.conf.json",
+    );
+  });
+});
+
+describe("version pull request", () => {
+  const versionWorkflow = read(".github/workflows/version.yml");
+
+  // Pushes and pull requests made with GITHUB_TOKEN start no workflow run, so
+  // a version PR opened with it never gets the checks `main` requires and
+  // cannot be merged. A personal token makes its pushes behave like a human's.
+  it("pushes with a token that starts the required checks", () => {
+    expect(versionWorkflow).toContain("token: ${{ secrets.RELEASE_PR_TOKEN }}");
+    expect(versionWorkflow).toContain(
+      "github-token: ${{ secrets.RELEASE_PR_TOKEN }}",
+    );
+  });
+
+  // With that token the release tag starts release.yml by itself. Calling it
+  // from version.yml as well would build and upload every bundle twice.
+  it("leaves the release build to the tag push", () => {
+    expect(versionWorkflow).not.toContain("workflows/release.yml");
+    expect(read(".github/workflows/release.yml")).not.toContain(
+      "workflow_call",
     );
   });
 });

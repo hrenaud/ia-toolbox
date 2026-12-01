@@ -4,7 +4,12 @@ name: Version
 # can see carries a changeset file; merging it here does not publish anything,
 # it opens or updates a "Version Packages" pull request collecting the pending
 # changesets. Merging *that* pull request bumps package.json, writes CHANGELOG.md,
-# pushes the v<version> tag and hands off to release.yml for the signed bundles.
+# pushes the v<version> tag, which starts release.yml for the signed bundles.
+#
+# Everything here pushes with RELEASE_PR_TOKEN, a fine-grained personal token,
+# not GITHUB_TOKEN: GitHub starts no workflow run for what GITHUB_TOKEN pushes,
+# so the version pull request would never get the checks `main` requires, and
+# the tag would never start the release. See CONTRIBUTING.md for the token.
 on:
   push:
     branches: [main]
@@ -19,12 +24,9 @@ jobs:
   version:
     name: Release pull request or tag
     runs-on: ubuntu-latest
+    # Every write goes through RELEASE_PR_TOKEN; GITHUB_TOKEN only reads.
     permissions:
-      contents: write # commit the version bump, push the tag
-      pull-requests: write # open and update the version pull request
-    outputs:
-      released: ${{ steps.changesets.outputs.published }}
-      tag: v${{ steps.released.outputs.version }}
+      contents: read
 
     steps:
       - uses: actions/checkout@v7
@@ -32,6 +34,9 @@ jobs:
           # Changesets reads the history to find which changesets are already
           # released; a shallow clone makes it treat every one as pending.
           fetch-depth: 0
+          # Git pushes with the checkout credentials: the version branch and
+          # the release tag must come from a token that starts workflows.
+          token: ${{ secrets.RELEASE_PR_TOKEN }}
 
       - name: Install pnpm
         uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
@@ -47,7 +52,7 @@ jobs:
         id: changesets
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.RELEASE_PR_TOKEN }}
           version-script: pnpm changeset version
           # The app is private, so nothing reaches a registry: this only tags
           # the released version, which `privatePackages.tag` enables.
@@ -58,25 +63,3 @@ jobs:
           create-github-releases: false
           commit-message: "chore(release): version packages"
           pr-title: "chore(release): version packages"
-
-      - name: Read the released version
-        id: released
-        if: steps.changesets.outputs.published == 'true'
-        run: echo "version=$(node -p 'require("./package.json").version')" >>"$GITHUB_OUTPUT"
-
-  # Separate workflow rather than inline jobs because release.yml is also usable
-  # on its own, from a hand-pushed tag or workflow_dispatch. That is the fallback
-  # if this hand-off ever fails: the tag is already pushed, so the release can be
-  # re-run from it without redoing the version bump.
-  release:
-    name: Release
-    needs: version
-    if: needs.version.outputs.released == 'true'
-    permissions:
-      contents: write
-    uses: ./.github/workflows/release.yml
-    with:
-      tag: ${{ needs.version.outputs.tag }}
-    # Hands the signing secrets to the called workflow, which gates them behind
-    # the `release` environment.
-    secrets: inherit
