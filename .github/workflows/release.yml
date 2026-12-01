@@ -8,16 +8,6 @@ on:
       tag:
         description: "Tag to publish (must already exist)"
         required: true
-  # Called by version.yml once Changesets has pushed the release tag. A tag
-  # pushed with GITHUB_TOKEN does not start a workflow run, so the `push` filter
-  # above would never fire for an automated release; the caller invokes this
-  # workflow directly instead. The filter still covers a tag pushed by hand.
-  workflow_call:
-    inputs:
-      tag:
-        description: "Tag to publish (must already exist)"
-        required: true
-        type: string
 
 permissions:
   contents: write

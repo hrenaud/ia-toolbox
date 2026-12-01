@@ -380,11 +380,11 @@ handling for impossible states.
 
 ### Workflows
 
-| File                            | Trigger                                   | What it does                                                                |
-| ------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------- |
-| `.github/workflows/ci.yml`      | push/PR to `main`, manual                 | Runs the quality gate and the Rust checks on macOS and Windows              |
-| `.github/workflows/version.yml` | push to `main`                            | Opens the version pull request, or pushes the release tag and calls release |
-| `.github/workflows/release.yml` | called by `version.yml`; `v*` tag; manual | Builds the bundles and publishes a **draft** GitHub Release                 |
+| File                            | Trigger                   | What it does                                                   |
+| ------------------------------- | ------------------------- | -------------------------------------------------------------- |
+| `.github/workflows/ci.yml`      | push/PR to `main`, manual | Runs the quality gate and the Rust checks on macOS and Windows |
+| `.github/workflows/version.yml` | push to `main`            | Opens the version pull request, or pushes the release tag      |
+| `.github/workflows/release.yml` | `v*` tag; manual          | Builds the bundles and publishes a **draft** GitHub Release    |
 
 CI runs two jobs per OS: `gate` (frontend + Python) and `rust` (fmt, clippy, test). Neither needs
 secrets, so they run on pull requests from forks.
@@ -422,9 +422,16 @@ sets `privatePackages` to `{ "version": true, "tag": true }`; without it `change
 report success and bump nothing — a silent failure, which is why
 `scripts/release-config.test.mjs` asserts it.
 
-One repository setting is required before any of this works: Settings → Actions → General → enable
-**"Allow GitHub Actions to create and approve pull requests"**. Without it `version.yml` fails when
-it tries to open the version pull request, and no release can ever start.
+One repository secret is required before any of this works: **`RELEASE_PR_TOKEN`**, a fine-grained
+personal access token limited to this repository with **Contents: Read and write** and **Pull
+requests: Read and write**. Create it in GitHub → Settings → Developer settings → Fine-grained
+tokens, then add it under the repository's Settings → Secrets and variables → Actions. Without it
+`version.yml` fails at checkout and no release can start. When the token expires, the same failure
+appears: generate a new one and replace the secret.
+
+`version.yml` pushes with this token rather than `GITHUB_TOKEN` because GitHub starts no workflow
+run for anything `GITHUB_TOKEN` pushes or opens: the version pull request would never get the checks
+`main` requires, and the release tag would never start `release.yml`.
 
 ### Cutting a release
 
@@ -435,22 +442,14 @@ Nothing to do by hand. Merging a changeset to `main` does not release:
    `CHANGELOG.md`.
 2. Merging that pull request bumps `package.json`, writes `CHANGELOG.md`, deletes the consumed
    changesets and pushes the `v<version>` tag.
-3. `version.yml` then calls `release.yml`, which builds the bundles and attaches them to a **draft**
-   GitHub Release. Review it and publish manually.
+3. The tag starts `release.yml`, which builds the bundles and attaches them to a **draft** GitHub
+   Release. Review it and publish manually.
 
 The version PR is the release gate: until it is merged, nothing ships.
 
-**Its checks will not run on their own.** The pull request is opened by `github-actions[bot]`, and
-GitHub holds workflow runs on bot-authored pull requests in `action_required` until a human presses
-**Approve and run** on the Checks tab. This is per pull request, so it recurs on every release.
-Either approve it each time, or relax Settings → Actions → General → _Fork pull request workflows
-from outside collaborators_. Approving by hand is the safer default; the quality gate has already
-run on the commits being released, since they reached `main` through their own pull requests.
-
-**The tag alone does not start the build.** A tag pushed with `GITHUB_TOKEN` does not trigger a
-workflow run, so `release.yml` is called directly by `version.yml` via `workflow_call`. Its
-`push: tags` trigger still covers a tag pushed by a human. If the hand-off ever fails, the tag is
-already on the remote — re-run `release.yml` from Actions → Release → Run workflow with that tag.
+The version pull request runs the same checks as any other, because it is pushed with
+`RELEASE_PR_TOKEN`. If the release tag is on the remote but no build started, re-run `release.yml`
+from Actions → Release → Run workflow with that tag.
 
 #### Where the version lives
 
