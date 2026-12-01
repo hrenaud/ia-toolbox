@@ -380,11 +380,11 @@ handling for impossible states.
 
 ### Workflows
 
-| File                            | Trigger                   | What it does                                                   |
-| ------------------------------- | ------------------------- | -------------------------------------------------------------- |
-| `.github/workflows/ci.yml`      | push/PR to `main`, manual | Runs the quality gate and the Rust checks on macOS and Windows |
-| `.github/workflows/version.yml` | push to `main`            | Opens the version pull request, or pushes the release tag      |
-| `.github/workflows/release.yml` | `v*` tag; manual          | Builds the bundles and publishes a **draft** GitHub Release    |
+| File                            | Trigger              | What it does                                                   |
+| ------------------------------- | -------------------- | -------------------------------------------------------------- |
+| `.github/workflows/ci.yml`      | PR to `main`, manual | Runs the quality gate and the Rust checks on macOS and Windows |
+| `.github/workflows/version.yml` | push to `main`       | Opens the version pull request, or pushes the release tag      |
+| `.github/workflows/release.yml` | `v*` tag; manual     | Builds the bundles and publishes a **draft** GitHub Release    |
 
 CI runs two jobs per OS: `gate` (frontend + Python) and `rust` (fmt, clippy, test). Neither needs
 secrets, so they run on pull requests from forks.

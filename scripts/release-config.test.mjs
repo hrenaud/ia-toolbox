@@ -150,3 +150,21 @@ describe("version pull request", () => {
     );
   });
 });
+
+describe("CI triggers", () => {
+  const ci = read(".github/workflows/ci.yml");
+
+  // `main` only accepts up-to-date pull requests that passed these checks, so
+  // running them again on the merge push tests the same code twice.
+  it("runs on pull requests only, not on pushes to main", () => {
+    expect(ci).not.toMatch(/^\s*push:/m);
+  });
+
+  // The version PR only touches the changelog and version fields. A job
+  // skipped by `if:` still satisfies the required checks; the release build
+  // on the tag is the real test of that commit.
+  it("skips the jobs on the version pull request", () => {
+    const skip = "if: github.head_ref != 'changeset-release/main'";
+    expect(ci.split(skip).length - 1).toBe(2);
+  });
+});
