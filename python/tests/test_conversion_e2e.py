@@ -237,7 +237,12 @@ FIXTURES: dict[str, tuple[object, str]] = {
     ".epub": (_write_epub, "para"),
 }
 
-DECLARED = [fmt.extension for fmt in supported_input_formats()]
+# Images need OCR; test_conversion_ocr.py converts them against a vision server.
+DECLARED = [
+    fmt.extension
+    for fmt in supported_input_formats()
+    if not fmt.requires_optional_component
+]
 
 
 def test_every_declared_format_has_a_fixture():

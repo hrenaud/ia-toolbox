@@ -1,7 +1,9 @@
 """Document conversion using MarkItDown."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+
+from document_worker.ocr import OcrError, OcrSettings
 
 PASSWORD_PROTECTED_MESSAGE = (
     "This file is protected by a password. Remove the protection in the "
@@ -38,9 +40,37 @@ class ConversionResult:
     output_path: str | None = None
     error_code: str | None = None
     message: str | None = None
+    notes: list[str] = field(default_factory=list)
 
 
-def convert_file(input_path: Path, output_directory: Path) -> ConversionResult:
+_IMAGE_EXTENSIONS = frozenset({".jpg", ".jpeg", ".png"})
+
+# The plugin's own extraction prompt, reused for standalone images: without it
+# MarkItDown asks the model for a caption rather than for the text.
+_OCR_PROMPT = (
+    "Extract all text from this image. "
+    "Return ONLY the extracted text, maintaining the original "
+    "layout and order. Do not add any commentary or description."
+)
+
+_OCR_MESSAGES = {
+    "ocr_required": "Set up OCR in Settings to convert images.",
+    "ocr_server_not_local": "Use an OCR server on this computer.",
+    "ocr_server_unreachable": "Start the local OCR server, then retry.",
+    "ocr_model_missing": "Install the OCR model on the local server, then retry.",
+    "ocr_failed": "The local OCR server could not read this file.",
+}
+
+
+def ocr_error(code: str) -> "ConversionResult":
+    return ConversionResult(
+        status="error", error_code=code, message=_OCR_MESSAGES[code]
+    )
+
+
+def convert_file(
+    input_path: Path, output_directory: Path, ocr: OcrSettings | None = None
+) -> ConversionResult:
     """
     Convert a document file to Markdown.
 
@@ -50,6 +80,7 @@ def convert_file(input_path: Path, output_directory: Path) -> ConversionResult:
     Arguments:
         input_path: Absolute path to the input file.
         output_directory: Absolute path to the directory for output.
+        ocr: The local vision server to read images with, or None for no OCR.
 
     Returns:
         ConversionResult with status, output_path (if success), or error_code and message.
@@ -89,6 +120,22 @@ def convert_file(input_path: Path, output_directory: Path) -> ConversionResult:
             message=PASSWORD_PROTECTED_MESSAGE,
         )
 
+    is_image = input_path.suffix.lower() in _IMAGE_EXTENSIONS
+    if is_image and ocr is None:
+        return ocr_error("ocr_required")
+
+    client = None
+    if ocr is not None:
+        from document_worker.ocr import LocalVisionClient, list_models
+
+        # Checked up front: the plugin drops a failed call without a word.
+        try:
+            if ocr.model not in list_models(ocr.server_url):
+                return ocr_error("ocr_model_missing")
+            client = LocalVisionClient(ocr.server_url)
+        except OcrError as error:
+            return ocr_error(error.code)
+
     # Perform conversion (import here to preserve output isolation)
     try:
         from markitdown import MarkItDown
@@ -97,6 +144,7 @@ def convert_file(input_path: Path, output_directory: Path) -> ConversionResult:
             DocxConverter,
             EpubConverter,
             HtmlConverter,
+            ImageConverter,
             IpynbConverter,
             PdfConverter,
             PlainTextConverter,
@@ -121,12 +169,30 @@ def convert_file(input_path: Path, output_directory: Path) -> ConversionResult:
         converter.register_converter(PdfConverter())
         converter.register_converter(IpynbConverter())
         converter.register_converter(ZipConverter(markitdown=converter))
+        if client is not None:
+            import markitdown_ocr
+
+            # Registered ahead of the plain PDF and Office converters.
+            markitdown_ocr.register_converters(
+                converter, llm_client=client, llm_model=ocr.model
+            )
+            converter.register_converter(ImageConverter())
 
         # Convert the file
-        result = converter.convert_local(input_path)
+        # Given per call: the constructor keeps them only with the built-ins.
+        llm = (
+            {"llm_client": client, "llm_model": ocr.model, "llm_prompt": _OCR_PROMPT}
+            if client is not None
+            else {}
+        )
+        result = converter.convert_local(input_path, **llm)
         text_content = result.text_content
+        if is_image and client.failures:
+            return ocr_error("ocr_failed")
 
     except Exception as error:  # noqa: BLE001 - isolate each file and never expose library exceptions
+        if client is not None and client.failures:
+            return ocr_error("ocr_failed")
         # A password failure gets its own code: "check file and folder access"
         # is wrong advice for a file that is readable but encrypted.
         if _is_password_error(error):
@@ -162,6 +228,7 @@ def convert_file(input_path: Path, output_directory: Path) -> ConversionResult:
     return ConversionResult(
         status="success",
         output_path=str(output_path),
+        notes=["ocr_incomplete"] if client is not None and client.failures else [],
     )
 
 

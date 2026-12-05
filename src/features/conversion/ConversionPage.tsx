@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { dictionaries, type Locale } from "../../app/i18n";
+import type { OcrSettings } from "../../app/settings";
 import {
   loadSupportedFormats,
   startConversion,
@@ -18,10 +19,15 @@ import "./ConversionPage.css";
 
 interface ConversionPageProps {
   locale: Locale;
+  ocr?: OcrSettings | null;
 }
 
-export function ConversionPage({ locale }: ConversionPageProps) {
-  const [formats, setFormats] = useState<FormatInfo[]>([]);
+export function ConversionPage({ locale, ocr = null }: ConversionPageProps) {
+  const [catalog, setFormats] = useState<FormatInfo[]>([]);
+  // With OCR set up, the formats that need it become ordinary ones.
+  const formats = ocr
+    ? catalog.map((format) => ({ ...format, requiresOptionalComponent: false }))
+    : catalog;
   const [formatsLoaded, setFormatsLoaded] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<string[]>([]);
   const [outputDirectory, setOutputDirectory] = useState<string | null>(null);
@@ -214,10 +220,15 @@ export function ConversionPage({ locale }: ConversionPageProps) {
     setJobs([]);
 
     try {
-      await startConversion(supportedFiles, outputDirectory, (job) => {
-        upsertJob(job);
-        updateStatusMessage(job);
-      });
+      await startConversion(
+        supportedFiles,
+        outputDirectory,
+        (job) => {
+          upsertJob(job);
+          updateStatusMessage(job);
+        },
+        ocr,
+      );
     } catch (err) {
       const message =
         err instanceof Error ? err.message : t["conversion.unknownError"];
@@ -415,6 +426,11 @@ export function ConversionPage({ locale }: ConversionPageProps) {
                 )}
                 {job.status === "error" && (
                   <p className="job-message">{describeJobError(job, t)}</p>
+                )}
+                {job.notes?.includes("ocr_incomplete") && (
+                  <p className="job-message">
+                    {t["conversion.note.ocr_incomplete"]}
+                  </p>
                 )}
                 {job.outputPath && (
                   <p className="output-file">

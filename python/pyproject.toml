@@ -4,7 +4,9 @@ version = "0.1.0"
 requires-python = ">=3.11,<3.14"
 dependencies = [
     "cryptography>=46,<51",
-    "markitdown[docx,pdf,pptx,xls,xlsx]==0.1.6",
+    "markitdown[docx,pdf,pptx,xls,xlsx]==0.1.9",
+    # OCR through a local vision server. Pulls PyMuPDF (AGPL-3.0).
+    "markitdown-ocr==0.1.2",
     # Both Presidio packages are pinned without extras, deliberately. Their
     # extras are where the remote-service clients live: `azure-ai-language` and
     # `ahds` pull Azure clients, and `langextract` pulls OpenAI. The base
