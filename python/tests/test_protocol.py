@@ -87,6 +87,7 @@ def test_discovery_and_conversion_have_correlated_protocol_only_output(tmp_path)
         "event": "result",
         "status": "success",
         "output_path": str(tmp_path / "source.md"),
+        "notes": [],
     }
     assert (tmp_path / "source.md").read_text() == "Hello local world.\n"
     assert source.read_text() == "Hello local world.\n"

@@ -40,19 +40,31 @@ describe("appearance", () => {
 
 describe("local settings", () => {
   it("leaves system defaults unset", () => {
-    expect(loadSettings()).toEqual({ locale: null, theme: "system" });
-    saveSettings({ locale: null, theme: "system" });
+    expect(loadSettings()).toEqual({
+      locale: null,
+      theme: "system",
+      ocr: null,
+    });
+    saveSettings({ locale: null, theme: "system", ocr: null });
     expect(localStorage.length).toBe(0);
   });
   it("persists explicit choices and removes them when returning to System", () => {
-    saveSettings({ locale: "fr", theme: "dark" });
-    expect(loadSettings()).toEqual({ locale: "fr", theme: "dark" });
-    saveSettings({ locale: null, theme: "system" });
+    const ocr = { serverUrl: "http://localhost:11434/v1", model: "llava" };
+    saveSettings({ locale: "fr", theme: "dark", ocr });
+    expect(loadSettings()).toEqual({ locale: "fr", theme: "dark", ocr });
+    saveSettings({ locale: null, theme: "system", ocr: null });
     expect(localStorage.length).toBe(0);
   });
   it("ignores invalid saved values", () => {
     localStorage.setItem("ia-toolbox.locale", "xx");
     localStorage.setItem("ia-toolbox.theme", "sepia");
-    expect(loadSettings()).toEqual({ locale: null, theme: "system" });
+    localStorage.setItem("ia-toolbox.ocr", "{broken");
+    expect(loadSettings()).toEqual({
+      locale: null,
+      theme: "system",
+      ocr: null,
+    });
+    localStorage.setItem("ia-toolbox.ocr", '{"serverUrl":1}');
+    expect(loadSettings().ocr).toBeNull();
   });
 });

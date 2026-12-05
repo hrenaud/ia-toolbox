@@ -237,6 +237,50 @@ describe("ConversionPage", () => {
     expect(await item("mystery.xyz")).toHaveTextContent(/unsupported/i);
   });
 
+  it("converts images once OCR is set up, and says when a page was not read", async () => {
+    const ocr = { serverUrl: "http://localhost:11434/v1", model: "llava" };
+    vi.mocked(conversionApi.loadSupportedFormats).mockResolvedValue([
+      {
+        extension: ".png",
+        label: "PNG Image",
+        requiresOptionalComponent: true,
+      },
+    ]);
+    vi.mocked(dialogModule.open)
+      .mockResolvedValueOnce(["/path/scan.png"])
+      .mockResolvedValueOnce("/output");
+    vi.mocked(conversionApi.startConversion).mockImplementation(
+      async (inputPaths, _outputDir, onUpdate) => {
+        onUpdate({
+          id: "job-1",
+          inputPath: inputPaths[0],
+          outputPath: "/output/scan.md",
+          status: "success",
+          notes: ["ocr_incomplete"],
+        });
+      },
+    );
+    const user = userEvent.setup();
+    render(<ConversionPage locale="en" ocr={ocr} />);
+
+    await user.click(
+      await screen.findByRole("button", { name: /select files/i }),
+    );
+    expect(
+      (await screen.findByText("scan.png")).closest("li"),
+    ).not.toHaveTextContent(/requires ocr/i);
+    await user.click(screen.getByRole("button", { name: /select output/i }));
+    await user.click(await screen.findByRole("button", { name: /^convert/i }));
+
+    expect(conversionApi.startConversion).toHaveBeenCalledWith(
+      ["/path/scan.png"],
+      "/output",
+      expect.any(Function),
+      ocr,
+    );
+    expect(jobItem("scan.png")).toHaveTextContent(/could not be read/i);
+  });
+
   it("handles format loading errors gracefully", async () => {
     vi.mocked(conversionApi.loadSupportedFormats).mockRejectedValue(
       new Error("Failed to load"),

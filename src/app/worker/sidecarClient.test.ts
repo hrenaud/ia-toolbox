@@ -489,3 +489,49 @@ it.each([
   emit({ id: sent().id, event: "result", status: "success", ...reply });
   await check;
 });
+
+it("sends the OCR settings with a conversion and lists a server's models", async () => {
+  const client = await SidecarClient.start();
+  const ocr = { server_url: "http://localhost:11434/v1", model: "llava" };
+  const conversion = client.request({
+    operation: "convert",
+    input_path: "/scan.png",
+    output_directory: "/out",
+    ocr,
+  });
+  const models = client.request({
+    operation: "list_ocr_models",
+    server_url: ocr.server_url,
+  });
+
+  expect(sent().ocr).toEqual(ocr);
+  expect(sent(1)).toEqual({
+    id: expect.any(String),
+    operation: "list_ocr_models",
+    server_url: ocr.server_url,
+  });
+  emit({
+    id: sent().id,
+    event: "result",
+    status: "success",
+    output_path: "/out/scan.md",
+    notes: ["ocr_incomplete"],
+  });
+  emit({ id: sent(1).id, event: "models", models: ["llava"] });
+
+  expect(await conversion).toMatchObject({ notes: ["ocr_incomplete"] });
+  expect(await models).toEqual({
+    id: sent(1).id,
+    event: "models",
+    models: ["llava"],
+  });
+});
+
+it("rejects a model list answering another operation", async () => {
+  const client = await SidecarClient.start();
+  const formats = client.request({ operation: "list_formats" });
+
+  emit({ id: sent().id, event: "models", models: [] });
+
+  await expect(formats).rejects.toMatchObject({ code: "invalid_response" });
+});

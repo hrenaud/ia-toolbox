@@ -16,9 +16,9 @@ def supported_input_formats() -> list[FormatInfo]:
     """
     Return the catalog of supported input formats.
 
-    Each format corresponds to a converter available in markitdown 0.1.6.
-    Local-file converters are included; remote service and OCR-dependent
-    formats are excluded.
+    Each format corresponds to a converter available in markitdown 0.1.9.
+    Local-file converters are included and remote-service ones excluded.
+    Images are flagged: they convert only with the local OCR server.
     """
     return [
         FormatInfo(".txt", "Text", False),
@@ -37,4 +37,8 @@ def supported_input_formats() -> list[FormatInfo]:
         FormatInfo(".pdf", "PDF", False),
         FormatInfo(".ipynb", "Jupyter Notebook", False),
         FormatInfo(".zip", "ZIP Archive", False),
+        # Images carry no text of their own: they need the OCR server.
+        FormatInfo(".png", "PNG Image", True),
+        FormatInfo(".jpg", "JPEG Image", True),
+        FormatInfo(".jpeg", "JPEG Image", True),
     ]

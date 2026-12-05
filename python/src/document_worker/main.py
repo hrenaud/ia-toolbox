@@ -67,6 +67,19 @@ def process_request(request):
             ],
         }
         return
+    if request.operation == "list_ocr_models":
+        from document_worker.ocr import OcrError, list_models
+
+        try:
+            models = list_models(request.server_url)
+        except OcrError as error:
+            from document_worker.conversion import ocr_error
+
+            failure = ocr_error(error.code)
+            yield error_result(request.id, failure.error_code, failure.message)
+            return
+        yield {"id": request.id, "event": "models", "models": models}
+        return
     if request.operation in ("analyze", "anonymize", "restore"):
         yield from process_anonymization(request)
         return
@@ -75,7 +88,7 @@ def process_request(request):
     # Output isolation is installed before importing any conversion libraries.
     from document_worker.conversion import convert_file
 
-    result = convert_file(source, directory)
+    result = convert_file(source, directory, request.ocr)
     if result.status == "error":
         yield error_result(request.id, result.error_code, result.message)
         return
@@ -85,6 +98,7 @@ def process_request(request):
         "event": "result",
         "status": "success",
         "output_path": result.output_path,
+        "notes": result.notes,
     }
 
 
