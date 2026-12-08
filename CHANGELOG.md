@@ -1,5 +1,16 @@
 # ia-toolbox
 
+## 0.6.0
+
+### Minor Changes
+
+- 720b355: Text recognition (OCR) through a vision model running on this computer (Ollama, LM Studio or any OpenAI-compatible local server). Images (`.png`, `.jpg`, `.jpeg`) can now be converted, and images inside PDF, Word, PowerPoint and Excel files are read. Only local addresses are accepted. Servers protected by an API key are supported.
+
+### Patch Changes
+
+- ba21aa9: The version pull request can be merged again: `main` now requires a single summary check that passes when the skipped checks are skipped on purpose.
+- ba9af6a: CI no longer repeats its checks after a merge into `main` or on the version pull request.
+
 ## 0.5.1
 
 ### Patch Changes
