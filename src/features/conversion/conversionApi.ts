@@ -76,7 +76,13 @@ export async function startConversion(
             input_path: inputPath,
             output_directory: outputDirectory,
             ...(ocr
-              ? { ocr: { server_url: ocr.serverUrl, model: ocr.model } }
+              ? {
+                  ocr: {
+                    server_url: ocr.serverUrl,
+                    model: ocr.model,
+                    api_key: ocr.apiKey,
+                  },
+                }
               : {}),
           },
           (percent) => {

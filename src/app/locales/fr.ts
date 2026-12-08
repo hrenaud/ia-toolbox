@@ -36,6 +36,7 @@ export const fr: Record<keyof typeof en, string> = {
   "ocr.off": "Désactivée",
   "ocr.local": "Serveur de vision sur cet ordinateur",
   "ocr.server": "Adresse du serveur",
+  "ocr.apiKey": "Clé d'API (seulement si le serveur en demande une)",
   "ocr.findModels": "Chercher les modèles",
   "ocr.searching": "Recherche des modèles…",
   "ocr.model": "Modèle",
@@ -44,6 +45,8 @@ export const fr: Record<keyof typeof en, string> = {
     "Le serveur ne propose aucun modèle. Installez-y un modèle de vision, puis réessayez.",
   "ocr.failure.ocr_server_not_local":
     "Seul un serveur sur cet ordinateur peut être utilisé. Utilisez une adresse commençant par http://localhost.",
+  "ocr.failure.ocr_key_refused":
+    "Le serveur a refusé la clé d'API. Vérifiez-la, puis réessayez.",
   "ocr.failure.ocr_server_unreachable":
     "Le serveur n’a pas répondu. Démarrez-le, vérifiez l’adresse, puis réessayez.",
   "updates.title": "Mises à jour",
@@ -121,6 +124,8 @@ export const fr: Record<keyof typeof en, string> = {
     "Le serveur de ROC n’est pas sur cet ordinateur. Choisissez un serveur local dans les Paramètres.",
   "conversion.failure.ocr_server_unreachable":
     "Le serveur de ROC n’a pas répondu. Démarrez-le, puis réessayez.",
+  "conversion.failure.ocr_key_refused":
+    "Le serveur de ROC local a refusé la clé d'API. Vérifiez-la dans les Paramètres, puis réessayez.",
   "conversion.failure.ocr_model_missing":
     "Le modèle de ROC choisi dans les Paramètres n’est plus sur le serveur. Choisissez-en un autre.",
   "conversion.failure.ocr_failed":

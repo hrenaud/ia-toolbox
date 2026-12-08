@@ -41,6 +41,7 @@ def test_convert_without_ocr_has_none():
         {"server_url": "http://localhost/v1"},
         {"server_url": "http://localhost/v1", "model": ""},
         {"server_url": 1, "model": "llava"},
+        {"server_url": "http://localhost/v1", "model": "llava", "api_key": 1},
     ],
 )
 def test_malformed_ocr_settings_are_refused(ocr):
@@ -50,6 +51,32 @@ def test_malformed_ocr_settings_are_refused(ocr):
     with pytest.raises(RequestError) as error:
         parse(item)
     assert error.value.code == "invalid_request"
+
+
+def test_convert_carries_the_api_key():
+    ocr = {"server_url": "http://localhost/v1", "model": "llava", "api_key": "k"}
+    parsed = parse(
+        request(
+            "convert", input_path=str(A_FILE), output_directory=str(A_FOLDER), ocr=ocr
+        )
+    )
+    assert parsed.ocr == OcrSettings(**ocr)
+
+
+def test_list_ocr_models_sends_the_api_key(locked_vision_server):
+    item = request(
+        "list_ocr_models", server_url=locked_vision_server.url, api_key="secret-key"
+    )
+
+    assert messages(item)[-1]["models"] == ["llava"]
+
+
+def test_list_ocr_models_reports_a_refused_key(locked_vision_server):
+    event = messages(request("list_ocr_models", server_url=locked_vision_server.url))[
+        -1
+    ]
+
+    assert event["error_code"] == "ocr_key_refused"
 
 
 def test_list_ocr_models_needs_a_server_url():

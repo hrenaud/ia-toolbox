@@ -47,6 +47,9 @@ yourself **on this computer**, through any server that speaks the OpenAI chat AP
 [Ollama](https://ollama.com) (`http://localhost:11434/v1`) or [LM Studio](https://lmstudio.ai)
 (`http://localhost:1234/v1`). Choose a model that can read images.
 
+If your server asks for an API key, enter it in **API key**. The app keeps it in its settings on
+this computer and sends it only to the local server.
+
 - **Your documents stay on this computer.** Only `localhost`, `127.0.0.1` and `::1` addresses are
   accepted, and system proxy settings are ignored, so an image is never sent over the network.
 - Images in PDF, Word, PowerPoint and Excel files are read too, along with scanned PDF pages.

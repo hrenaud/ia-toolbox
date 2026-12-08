@@ -49,7 +49,11 @@ describe("local settings", () => {
     expect(localStorage.length).toBe(0);
   });
   it("persists explicit choices and removes them when returning to System", () => {
-    const ocr = { serverUrl: "http://localhost:11434/v1", model: "llava" };
+    const ocr = {
+      serverUrl: "http://localhost:11434/v1",
+      model: "llava",
+      apiKey: "secret-key",
+    };
     saveSettings({ locale: "fr", theme: "dark", ocr });
     expect(loadSettings()).toEqual({ locale: "fr", theme: "dark", ocr });
     saveSettings({ locale: null, theme: "system", ocr: null });

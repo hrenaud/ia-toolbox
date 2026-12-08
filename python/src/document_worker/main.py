@@ -71,7 +71,7 @@ def process_request(request):
         from document_worker.ocr import OcrError, list_models
 
         try:
-            models = list_models(request.server_url)
+            models = list_models(request.server_url, request.api_key)
         except OcrError as error:
             from document_worker.conversion import ocr_error
 

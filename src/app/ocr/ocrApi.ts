@@ -9,11 +9,15 @@ export class OcrModelsError extends Error {
 }
 
 /** Ask the vision server, through the worker, which models it offers. */
-export async function listOcrModels(serverUrl: string): Promise<string[]> {
+export async function listOcrModels(
+  serverUrl: string,
+  apiKey?: string,
+): Promise<string[]> {
   const client = await getClient();
   const result = await client.request({
     operation: "list_ocr_models",
     server_url: serverUrl,
+    api_key: apiKey,
   });
   if (result.event === "models") return result.models;
   throw new OcrModelsError(

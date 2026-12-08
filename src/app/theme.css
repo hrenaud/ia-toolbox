@@ -46,12 +46,14 @@ body {
   min-width: 320px;
 }
 button,
-select {
+select,
+input:not([type="checkbox"], [type="radio"]) {
   font: inherit;
   color: inherit;
 }
 button,
-select {
+select,
+input:not([type="checkbox"], [type="radio"]) {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -192,8 +194,13 @@ dialog label {
   font-weight: 600;
   margin: var(--space-3) 0 var(--space-1);
 }
-dialog select {
+dialog select,
+dialog input:not([type="checkbox"], [type="radio"]) {
   width: 100%;
+}
+.settings-ocr button {
+  display: block;
+  margin-top: var(--space-2);
 }
 dialog h2 {
   margin: 0;

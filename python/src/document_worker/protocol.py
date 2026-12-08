@@ -64,6 +64,8 @@ class Request:
         password: The restore key's password: optional for ``anonymize``
             (a key is written only with one), required for ``restore``. Kept
             out of ``repr`` so that it cannot reach a log by accident.
+        api_key: For ``list_ocr_models``, the local server's optional API
+            key, kept out of ``repr`` for the same reason.
     """
 
     id: str
@@ -77,6 +79,7 @@ class Request:
     password: str | None = field(default=None, repr=False)
     ocr: OcrSettings | None = None
     server_url: str | None = None
+    api_key: str | None = field(default=None, repr=False)
 
 
 def parse_request(line: str) -> Request:
@@ -106,7 +109,10 @@ def parse_request(line: str) -> Request:
         )
     if operation == "list_ocr_models":
         return Request(
-            request_id, operation, server_url=_text(data, "server_url", request_id)
+            request_id,
+            operation,
+            server_url=_text(data, "server_url", request_id),
+            api_key=_api_key(data, request_id),
         )
     if operation == "convert":
         return Request(request_id, operation, **paths, ocr=_ocr(data, request_id))
@@ -166,7 +172,16 @@ def _ocr(data: dict, request_id: str) -> OcrSettings | None:
     return OcrSettings(
         server_url=_text(value, "server_url", request_id),
         model=_text(value, "model", request_id),
+        api_key=_api_key(value, request_id),
     )
+
+
+def _api_key(data: dict, request_id: str) -> str | None:
+    """Read an optional API key; an empty one means none."""
+    value = data.get("api_key")
+    if value is not None and not isinstance(value, str):
+        raise RequestError("invalid_request", _INVALID_PAYLOAD, request_id)
+    return value or None
 
 
 def _choice(data: dict, name: str, allowed: tuple[str, ...], request_id: str) -> str:

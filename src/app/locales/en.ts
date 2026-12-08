@@ -33,6 +33,7 @@ export const en = {
   "ocr.off": "Off",
   "ocr.local": "Vision server on this computer",
   "ocr.server": "Server address",
+  "ocr.apiKey": "API key (only if the server asks for one)",
   "ocr.findModels": "Find models",
   "ocr.searching": "Looking for models…",
   "ocr.model": "Model",
@@ -41,6 +42,8 @@ export const en = {
     "The server offers no model. Install a vision model in it, then try again.",
   "ocr.failure.ocr_server_not_local":
     "Only a server on this computer can be used. Use an address starting with http://localhost.",
+  "ocr.failure.ocr_key_refused":
+    "The server refused the API key. Check it and try again.",
   "ocr.failure.ocr_server_unreachable":
     "The server did not answer. Start it, check the address, then try again.",
   // Updates
@@ -114,6 +117,8 @@ export const en = {
     "The OCR server is not on this computer. Choose a local server in Settings.",
   "conversion.failure.ocr_server_unreachable":
     "The OCR server did not answer. Start it, then retry.",
+  "conversion.failure.ocr_key_refused":
+    "The local OCR server refused the API key. Check it in Settings, then retry.",
   "conversion.failure.ocr_model_missing":
     "The OCR model chosen in Settings is no longer on the server. Choose another one.",
   "conversion.failure.ocr_failed":

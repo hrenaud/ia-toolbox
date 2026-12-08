@@ -57,6 +57,7 @@ _OCR_MESSAGES = {
     "ocr_required": "Set up OCR in Settings to convert images.",
     "ocr_server_not_local": "Use an OCR server on this computer.",
     "ocr_server_unreachable": "Start the local OCR server, then retry.",
+    "ocr_key_refused": "Check the local OCR server's API key in Settings.",
     "ocr_model_missing": "Install the OCR model on the local server, then retry.",
     "ocr_failed": "The local OCR server could not read this file.",
 }
@@ -130,9 +131,9 @@ def convert_file(
 
         # Checked up front: the plugin drops a failed call without a word.
         try:
-            if ocr.model not in list_models(ocr.server_url):
+            if ocr.model not in list_models(ocr.server_url, ocr.api_key):
                 return ocr_error("ocr_model_missing")
-            client = LocalVisionClient(ocr.server_url)
+            client = LocalVisionClient(ocr.server_url, ocr.api_key)
         except OcrError as error:
             return ocr_error(error.code)
 

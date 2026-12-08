@@ -5,6 +5,8 @@ import type { ThemePreference } from "./theme";
 export interface OcrSettings {
   serverUrl: string;
   model: string;
+  /** Only for servers that ask for one. */
+  apiKey?: string;
 }
 export interface Settings {
   locale: Locale | null;
@@ -17,7 +19,11 @@ function loadOcr(): OcrSettings | null {
     const saved = JSON.parse(localStorage.getItem("ia-toolbox.ocr") ?? "null");
     return typeof saved?.serverUrl === "string" &&
       typeof saved?.model === "string"
-      ? { serverUrl: saved.serverUrl, model: saved.model }
+      ? {
+          serverUrl: saved.serverUrl,
+          model: saved.model,
+          ...(typeof saved.apiKey === "string" ? { apiKey: saved.apiKey } : {}),
+        }
       : null;
   } catch {
     return null;

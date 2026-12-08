@@ -17,6 +17,7 @@ interface Props {
 export function OcrSection({ t, ocr, onChange }: Props) {
   const [enabled, setEnabled] = useState(ocr !== null);
   const [serverUrl, setServerUrl] = useState(ocr?.serverUrl ?? DEFAULT_SERVER);
+  const [apiKey, setApiKey] = useState(ocr?.apiKey ?? "");
   const [models, setModels] = useState<string[]>(ocr ? [ocr.model] : []);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +32,7 @@ export function OcrSection({ t, ocr, onChange }: Props) {
     setSearching(true);
     setError(null);
     try {
-      const found = await listOcrModels(serverUrl);
+      const found = await listOcrModels(serverUrl, apiKey || undefined);
       setModels(found);
       if (found.length === 0) setError(t["ocr.noModels"]);
     } catch (err) {
@@ -72,6 +73,17 @@ export function OcrSection({ t, ocr, onChange }: Props) {
               forget();
             }}
           />
+          <label htmlFor="ocr-api-key">{t["ocr.apiKey"]}</label>
+          <input
+            id="ocr-api-key"
+            type="password"
+            autoComplete="off"
+            value={apiKey}
+            onChange={(event) => {
+              setApiKey(event.target.value);
+              forget();
+            }}
+          />
           <button
             onClick={() => void findModels()}
             disabled={searching || serverUrl.trim() === ""}
@@ -89,7 +101,11 @@ export function OcrSection({ t, ocr, onChange }: Props) {
                 onChange={(event) =>
                   onChange(
                     event.target.value
-                      ? { serverUrl, model: event.target.value }
+                      ? {
+                          serverUrl,
+                          model: event.target.value,
+                          ...(apiKey ? { apiKey } : {}),
+                        }
                       : null,
                   )
                 }

@@ -5,6 +5,7 @@ import pytest
 from document_worker.ocr import (
     LocalVisionClient,
     OcrError,
+    OcrSettings,
     check_server_url,
     list_models,
 )
@@ -79,3 +80,29 @@ def test_client_ignores_proxy_settings(vision_server, monkeypatch):
     monkeypatch.setenv("NO_PROXY", "")
 
     assert list_models(vision_server.url) == ["llava"]
+
+
+def test_list_models_sends_the_api_key(locked_vision_server):
+    assert list_models(locked_vision_server.url, api_key="secret-key") == ["llava"]
+
+
+@pytest.mark.parametrize("key", [None, "wrong-key"])
+def test_a_refused_key_is_reported(locked_vision_server, key):
+    with pytest.raises(OcrError) as error:
+        list_models(locked_vision_server.url, api_key=key)
+    assert error.value.code == "ocr_key_refused"
+
+
+def test_client_sends_the_api_key(locked_vision_server):
+    client = LocalVisionClient(locked_vision_server.url, api_key="secret-key")
+
+    response = client.chat.completions.create(model="llava", messages=[])
+
+    assert response.choices[0].message.content == "Bonjour"
+
+
+def test_the_api_key_is_never_shown_in_settings():
+    settings = OcrSettings(
+        server_url="http://localhost/v1", model="llava", api_key="secret-key"
+    )
+    assert "secret-key" not in repr(settings)

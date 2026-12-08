@@ -116,3 +116,22 @@ def test_an_unread_image_is_an_error(png, output, vision_server):
 
     assert result.error_code == "ocr_failed"
     assert list(output.iterdir()) == []
+
+
+def test_an_image_is_read_by_a_server_that_needs_a_key(
+    png, output, locked_vision_server
+):
+    ocr = OcrSettings(
+        server_url=locked_vision_server.url, model="llava", api_key="secret-key"
+    )
+
+    result = convert_file(png, output, ocr=ocr)
+
+    assert result.status == "success", result.message
+
+
+def test_a_missing_key_is_reported_before_converting(png, output, locked_vision_server):
+    result = convert_file(png, output, ocr=settings(locked_vision_server))
+
+    assert result.error_code == "ocr_key_refused"
+    assert list(output.iterdir()) == []

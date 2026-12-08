@@ -21,9 +21,9 @@ export type WorkerRequest =
       input_path: string;
       output_directory: string;
       /** A vision server on this machine that reads images and scans. */
-      ocr?: { server_url: string; model: string };
+      ocr?: { server_url: string; model: string; api_key?: string };
     }
-  | { operation: "list_ocr_models"; server_url: string }
+  | { operation: "list_ocr_models"; server_url: string; api_key?: string }
   | { operation: "analyze"; input_path: string; language?: string }
   | {
       operation: "anonymize";
@@ -271,12 +271,19 @@ function fieldsOf(request: WorkerRequest): Record<string, unknown> {
               ocr: {
                 server_url: request.ocr.server_url,
                 model: request.ocr.model,
+                ...(request.ocr.api_key
+                  ? { api_key: request.ocr.api_key }
+                  : {}),
               },
             }
           : {}),
       };
     case "list_ocr_models":
-      return { operation: request.operation, server_url: request.server_url };
+      return {
+        operation: request.operation,
+        server_url: request.server_url,
+        ...(request.api_key ? { api_key: request.api_key } : {}),
+      };
     case "anonymize":
       return {
         operation: request.operation,

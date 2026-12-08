@@ -492,7 +492,11 @@ it.each([
 
 it("sends the OCR settings with a conversion and lists a server's models", async () => {
   const client = await SidecarClient.start();
-  const ocr = { server_url: "http://localhost:11434/v1", model: "llava" };
+  const ocr = {
+    server_url: "http://localhost:11434/v1",
+    model: "llava",
+    api_key: "secret-key",
+  };
   const conversion = client.request({
     operation: "convert",
     input_path: "/scan.png",
@@ -502,6 +506,7 @@ it("sends the OCR settings with a conversion and lists a server's models", async
   const models = client.request({
     operation: "list_ocr_models",
     server_url: ocr.server_url,
+    api_key: ocr.api_key,
   });
 
   expect(sent().ocr).toEqual(ocr);
@@ -509,6 +514,7 @@ it("sends the OCR settings with a conversion and lists a server's models", async
     id: expect.any(String),
     operation: "list_ocr_models",
     server_url: ocr.server_url,
+    api_key: ocr.api_key,
   });
   emit({
     id: sent().id,

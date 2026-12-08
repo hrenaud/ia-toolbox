@@ -36,7 +36,10 @@ it("saves the server and the model the user picks", async () => {
     "qwen2.5vl",
   );
 
-  expect(listOcrModels).toHaveBeenCalledWith("http://localhost:1234/v1");
+  expect(listOcrModels).toHaveBeenCalledWith(
+    "http://localhost:1234/v1",
+    undefined,
+  );
   expect(onChange).toHaveBeenLastCalledWith({
     serverUrl: "http://localhost:1234/v1",
     model: "qwen2.5vl",
@@ -119,4 +122,45 @@ it("says so when the server has no model", async () => {
   await user.click(screen.getByRole("button", { name: /find models/i }));
 
   expect(await screen.findByRole("alert")).toHaveTextContent(/no model/i);
+});
+
+it("sends an API key to servers that ask for one", async () => {
+  vi.mocked(listOcrModels).mockResolvedValue(["llava"]);
+  const onChange = vi.fn();
+  const user = userEvent.setup();
+  render(<OcrSection t={en} ocr={null} onChange={onChange} />);
+
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: /text recognition/i }),
+    "local",
+  );
+  const key = screen.getByLabelText(/api key/i);
+  expect(key).toHaveAttribute("type", "password");
+  await user.type(key, "secret-key");
+  await user.click(screen.getByRole("button", { name: /find models/i }));
+  await user.selectOptions(await screen.findByLabelText(/^model/i), "llava");
+
+  expect(listOcrModels).toHaveBeenLastCalledWith(
+    "http://localhost:11434/v1",
+    "secret-key",
+  );
+  expect(onChange).toHaveBeenLastCalledWith({
+    serverUrl: "http://localhost:11434/v1",
+    model: "llava",
+    apiKey: "secret-key",
+  });
+});
+
+it("says when the server refuses the API key", async () => {
+  vi.mocked(listOcrModels).mockRejectedValue({ code: "ocr_key_refused" });
+  const user = userEvent.setup();
+  render(<OcrSection t={fr} ocr={null} onChange={vi.fn()} />);
+
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: /reconnaissance/i }),
+    "local",
+  );
+  await user.click(screen.getByRole("button", { name: /modèles/i }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(/clé d'API/i);
 });
