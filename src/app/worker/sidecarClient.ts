@@ -16,7 +16,14 @@ export interface KeptDetection {
 export type WorkerRequest =
   | { operation: "list_formats" }
   | { operation: "list_anonymization_formats" }
-  | { operation: "convert"; input_path: string; output_directory: string }
+  | {
+      operation: "convert";
+      input_path: string;
+      output_directory: string;
+      /** A vision server on this machine that reads images and scans. */
+      ocr?: { server_url: string; model: string; api_key?: string };
+    }
+  | { operation: "list_ocr_models"; server_url: string; api_key?: string }
   | { operation: "analyze"; input_path: string; language?: string }
   | {
       operation: "anonymize";
@@ -75,6 +82,7 @@ export interface Detection extends KeptDetection {
 
 export type WorkerResult =
   | { id: string; event: "formats"; items: FormatInfo[] }
+  | { id: string; event: "models"; models: string[] }
   | {
       id: string;
       event: "result";
@@ -205,6 +213,7 @@ function isEvent(value: unknown): value is WorkerEvent {
       )
     );
   }
+  if (value.event === "models") return isCodeList(value.models);
   if (value.event === "result") {
     if (value.status === "error") {
       return (
@@ -231,6 +240,7 @@ const EXPECTED_REPLY = {
   anonymize: "file",
   restore: "file",
   analyze: "analysis",
+  list_ocr_models: "models",
 } as const;
 
 /** The message each operation sends, field by field.
@@ -256,6 +266,23 @@ function fieldsOf(request: WorkerRequest): Record<string, unknown> {
         operation: request.operation,
         input_path: request.input_path,
         output_directory: request.output_directory,
+        ...(request.ocr
+          ? {
+              ocr: {
+                server_url: request.ocr.server_url,
+                model: request.ocr.model,
+                ...(request.ocr.api_key
+                  ? { api_key: request.ocr.api_key }
+                  : {}),
+              },
+            }
+          : {}),
+      };
+    case "list_ocr_models":
+      return {
+        operation: request.operation,
+        server_url: request.server_url,
+        ...(request.api_key ? { api_key: request.api_key } : {}),
       };
     case "anonymize":
       return {
@@ -384,8 +411,10 @@ export class SidecarClient {
     if (
       !pending ||
       (event.event === "formats" && expected !== "formats") ||
+      (event.event === "models" && expected !== "models") ||
       // Only the operations that open a document report progress.
-      (event.event === "progress" && expected === "formats") ||
+      (event.event === "progress" &&
+        (expected === "formats" || expected === "models")) ||
       (event.event === "result" &&
         event.status === "success" &&
         expected !== ("output_path" in event ? "file" : "analysis"))

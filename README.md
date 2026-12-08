@@ -22,6 +22,7 @@ The following formats are supported for conversion to Markdown:
 - `.pdf` — PDF
 - `.ipynb` — Jupyter Notebook
 - `.zip` — ZIP Archive
+- `.png`, `.jpg`, `.jpeg` — Image (only with text recognition turned on, see below)
 
 **OpenDocument formats, including `.odt` (ODT), are not supported.**
 
@@ -34,6 +35,29 @@ A document that is merely locked against editing — Excel's "protect workbook s
 exception: a protected one is reported only as unreadable.
 
 In every case the original file is left untouched and the rest of the batch continues.
+
+### Text recognition (OCR)
+
+Text recognition is off by default. Without it, images cannot be converted and the text of a scanned
+page is not read. To turn it on, open **Settings**, choose **Vision server on this computer** under Text recognition,
+and pick one of the server's models.
+
+The app does not include a recognition model. It sends images to a vision model that you run
+yourself **on this computer**, through any server that speaks the OpenAI chat API — for example
+[Ollama](https://ollama.com) (`http://localhost:11434/v1`) or [LM Studio](https://lmstudio.ai)
+(`http://localhost:1234/v1`). Choose a model that can read images.
+
+If your server asks for an API key, enter it in **API key**. The app keeps it in its settings on
+this computer and sends it only to the local server.
+
+- **Your documents stay on this computer.** Only `localhost`, `127.0.0.1` and `::1` addresses are
+  accepted, and system proxy settings are ignored, so an image is never sent over the network.
+- Images in PDF, Word, PowerPoint and Excel files are read too, along with scanned PDF pages.
+- If some images could not be read, the conversion still finishes and says so; an image file that
+  could not be read at all is reported as an error.
+
+Text recognition uses [markitdown-ocr](https://pypi.org/project/markitdown-ocr/), which depends on
+[PyMuPDF](https://pymupdf.readthedocs.io/), distributed under the **GNU AGPL-3.0** license.
 
 ## Anonymization
 

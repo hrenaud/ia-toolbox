@@ -25,6 +25,27 @@ export const en = {
   dark: "Dark",
   close: "Close settings",
   saved: "Changes are saved on this computer.",
+  // Text recognition (OCR)
+  "ocr.title": "Text recognition (OCR)",
+  "ocr.help":
+    "Reads images and scanned pages with a vision model running on this computer, for example in Ollama or LM Studio. Documents never leave this computer.",
+  "ocr.mode": "Text recognition",
+  "ocr.off": "Off",
+  "ocr.local": "Vision server on this computer",
+  "ocr.server": "Server address",
+  "ocr.apiKey": "API key (only if the server asks for one)",
+  "ocr.findModels": "Find models",
+  "ocr.searching": "Looking for models…",
+  "ocr.model": "Model",
+  "ocr.chooseModel": "Choose a model",
+  "ocr.noModels":
+    "The server offers no model. Install a vision model in it, then try again.",
+  "ocr.failure.ocr_server_not_local":
+    "Only a server on this computer can be used. Use an address starting with http://localhost.",
+  "ocr.failure.ocr_key_refused":
+    "The server refused the API key. Check it and try again.",
+  "ocr.failure.ocr_server_unreachable":
+    "The server did not answer. Start it, check the address, then try again.",
   // Updates
   "updates.title": "Updates",
   "updates.installed": "Installed version: {version}",
@@ -55,11 +76,11 @@ export const en = {
   "conversion.supportedFormats": "Supported formats",
   "conversion.selectedFiles": "Selected files",
   "conversion.unsupported": "Unsupported",
-  "conversion.requiresOcr": "Requires OCR (not available)",
+  "conversion.requiresOcr": "Requires OCR (set it up in Settings)",
   "conversion.unsupportedWarning":
     "file(s) have unsupported format and will be skipped.",
   "conversion.ocmInfo":
-    "file(s) require OCR, which is not available in this version.",
+    "file(s) require text recognition (OCR). Set it up in Settings to convert them.",
   "conversion.changeOutput": "Change output folder",
   "conversion.selectOutput": "Select output folder",
   "conversion.outputPath": "Output: ",
@@ -90,6 +111,20 @@ export const en = {
     "This file is protected by a password. Remove the protection in the original application, save a copy, then retry.",
   "conversion.failure.processing_failed":
     "This file could not be read. It may be damaged or incomplete.",
+  "conversion.failure.ocr_required":
+    "This image needs text recognition (OCR). Set it up in Settings, then retry.",
+  "conversion.failure.ocr_server_not_local":
+    "The OCR server is not on this computer. Choose a local server in Settings.",
+  "conversion.failure.ocr_server_unreachable":
+    "The OCR server did not answer. Start it, then retry.",
+  "conversion.failure.ocr_key_refused":
+    "The local OCR server refused the API key. Check it in Settings, then retry.",
+  "conversion.failure.ocr_model_missing":
+    "The OCR model chosen in Settings is no longer on the server. Choose another one.",
+  "conversion.failure.ocr_failed":
+    "The OCR server could not read this image. Check that the chosen model can read images.",
+  "conversion.note.ocr_incomplete":
+    "Some images could not be read by the OCR server. Their text may be missing from the Markdown file.",
   "conversion.failure.write_failed":
     "The Markdown file could not be written. Check that you can write to the output folder.",
   // Where a detection is, keyed by the worker's location code. "{detail}" is

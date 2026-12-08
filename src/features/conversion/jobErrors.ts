@@ -13,6 +13,12 @@ export const WORKER_ERROR_CODES = [
   "password_protected",
   "processing_failed",
   "write_failed",
+  "ocr_required",
+  "ocr_server_not_local",
+  "ocr_server_unreachable",
+  "ocr_key_refused",
+  "ocr_model_missing",
+  "ocr_failed",
 ] as const;
 
 type Translations = Record<keyof typeof en, string>;

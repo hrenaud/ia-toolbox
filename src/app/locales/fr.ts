@@ -28,6 +28,27 @@ export const fr: Record<keyof typeof en, string> = {
   close: "Fermer les paramètres",
   saved: "Les modifications sont enregistrées sur cet ordinateur.",
   // Mises à jour
+  // Reconnaissance de texte (ROC)
+  "ocr.title": "Reconnaissance de texte (ROC)",
+  "ocr.help":
+    "Lit les images et les pages numérisées avec un modèle de vision installé sur cet ordinateur, par exemple dans Ollama ou LM Studio. Les documents ne quittent jamais cet ordinateur.",
+  "ocr.mode": "Reconnaissance de texte",
+  "ocr.off": "Désactivée",
+  "ocr.local": "Serveur de vision sur cet ordinateur",
+  "ocr.server": "Adresse du serveur",
+  "ocr.apiKey": "Clé d'API (seulement si le serveur en demande une)",
+  "ocr.findModels": "Chercher les modèles",
+  "ocr.searching": "Recherche des modèles…",
+  "ocr.model": "Modèle",
+  "ocr.chooseModel": "Choisir un modèle",
+  "ocr.noModels":
+    "Le serveur ne propose aucun modèle. Installez-y un modèle de vision, puis réessayez.",
+  "ocr.failure.ocr_server_not_local":
+    "Seul un serveur sur cet ordinateur peut être utilisé. Utilisez une adresse commençant par http://localhost.",
+  "ocr.failure.ocr_key_refused":
+    "Le serveur a refusé la clé d'API. Vérifiez-la, puis réessayez.",
+  "ocr.failure.ocr_server_unreachable":
+    "Le serveur n’a pas répondu. Démarrez-le, vérifiez l’adresse, puis réessayez.",
   "updates.title": "Mises à jour",
   "updates.installed": "Version installée : {version}",
   "updates.check": "Rechercher une mise à jour",
@@ -61,11 +82,12 @@ export const fr: Record<keyof typeof en, string> = {
   "conversion.supportedFormats": "Formats pris en charge",
   "conversion.selectedFiles": "Fichiers sélectionnés",
   "conversion.unsupported": "Non pris en charge",
-  "conversion.requiresOcr": "Nécessite la ROC (non disponible)",
+  "conversion.requiresOcr":
+    "Nécessite la ROC (à configurer dans les Paramètres)",
   "conversion.unsupportedWarning":
     "fichier(s) ont un format non pris en charge et seront ignorés.",
   "conversion.ocmInfo":
-    "fichier(s) nécessitent la ROC, qui n’est pas disponible dans cette version.",
+    "fichier(s) nécessitent la reconnaissance de texte (ROC). Configurez-la dans les Paramètres pour les convertir.",
   "conversion.changeOutput": "Modifier le dossier de sortie",
   "conversion.selectOutput": "Sélectionner le dossier de sortie",
   "conversion.outputPath": "Sortie : ",
@@ -96,6 +118,20 @@ export const fr: Record<keyof typeof en, string> = {
     "Ce fichier est protégé par un mot de passe. Retirez la protection dans l’application d’origine, enregistrez une copie, puis réessayez.",
   "conversion.failure.processing_failed":
     "Ce fichier n’a pas pu être lu. Il est peut-être endommagé ou incomplet.",
+  "conversion.failure.ocr_required":
+    "Cette image nécessite la reconnaissance de texte (ROC). Configurez-la dans les Paramètres, puis réessayez.",
+  "conversion.failure.ocr_server_not_local":
+    "Le serveur de ROC n’est pas sur cet ordinateur. Choisissez un serveur local dans les Paramètres.",
+  "conversion.failure.ocr_server_unreachable":
+    "Le serveur de ROC n’a pas répondu. Démarrez-le, puis réessayez.",
+  "conversion.failure.ocr_key_refused":
+    "Le serveur de ROC local a refusé la clé d'API. Vérifiez-la dans les Paramètres, puis réessayez.",
+  "conversion.failure.ocr_model_missing":
+    "Le modèle de ROC choisi dans les Paramètres n’est plus sur le serveur. Choisissez-en un autre.",
+  "conversion.failure.ocr_failed":
+    "Le serveur de ROC n’a pas pu lire cette image. Vérifiez que le modèle choisi sait lire les images.",
+  "conversion.note.ocr_incomplete":
+    "Certaines images n’ont pas pu être lues par le serveur de ROC. Leur texte peut manquer dans le fichier Markdown.",
   "conversion.failure.write_failed":
     "Le fichier Markdown n’a pas pu être écrit. Vérifiez que vous pouvez écrire dans le dossier de sortie.",
   // Emplacement d’une détection, indexé par le code du moteur. « {detail} » est

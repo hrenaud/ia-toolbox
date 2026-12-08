@@ -1,4 +1,5 @@
 import { getClient } from "../../app/worker/sharedClient";
+import type { OcrSettings } from "../../app/settings";
 import type { FormatInfo as WorkerFormatInfo } from "../../app/worker/sidecarClient";
 
 /**
@@ -23,6 +24,8 @@ export interface ConversionJob {
   errorCode?: string;
   /** The worker's own English message, kept as a fallback for unknown codes. */
   message?: string;
+  /** Codes for what a successful conversion could not do, e.g. `ocr_incomplete`. */
+  notes?: string[];
 }
 
 /**
@@ -56,6 +59,7 @@ export async function startConversion(
   inputPaths: string[],
   outputDirectory: string,
   onUpdate: (job: ConversionJob) => void,
+  ocr?: OcrSettings | null,
 ): Promise<void> {
   try {
     const c = await getClient();
@@ -71,6 +75,15 @@ export async function startConversion(
             operation: "convert",
             input_path: inputPath,
             output_directory: outputDirectory,
+            ...(ocr
+              ? {
+                  ocr: {
+                    server_url: ocr.serverUrl,
+                    model: ocr.model,
+                    api_key: ocr.apiKey,
+                  },
+                }
+              : {}),
           },
           (percent) => {
             onUpdate({ id, inputPath, status: "running", progress: percent });
@@ -94,6 +107,7 @@ export async function startConversion(
               inputPath,
               outputPath: result.output_path,
               status: "success",
+              notes: result.notes,
             });
           }
         }

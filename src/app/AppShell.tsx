@@ -6,6 +6,7 @@ import { dictionaries, getInitialLocale, type Locale } from "./i18n";
 import { loadSettings, saveSettings, type Settings } from "./settings";
 import { getTheme, type ThemePreference } from "./theme";
 import { UpdateSection } from "./updates/UpdateSection";
+import { OcrSection } from "./ocr/OcrSection";
 import { stopClient } from "./worker/sharedClient";
 
 export function AppShell() {
@@ -92,7 +93,9 @@ export function AppShell() {
           <p className="eyebrow">{t.local}</p>
           <h1>{t[workflow]}</h1>
           <p className="description">{t[`${workflow}Description`]}</p>
-          {workflow === "convert" && <ConversionPage locale={locale} />}
+          {workflow === "convert" && (
+            <ConversionPage locale={locale} ocr={settings.ocr} />
+          )}
           {workflow === "anonymize" && <AnonymizationPage locale={locale} />}
           {workflow === "restore" && <RestorationPage locale={locale} />}
           <p className="privacy">{t.privacy}</p>
@@ -152,6 +155,11 @@ export function AppShell() {
           <option value="dark">{t.dark}</option>
         </select>
         <p className="muted settings-note">{t.saved}</p>
+        <OcrSection
+          t={t}
+          ocr={settings.ocr}
+          onChange={(ocr) => changeSettings({ ...settings, ocr })}
+        />
         <UpdateSection t={t} />
         <button className="primary" onClick={() => dialog.current?.close()}>
           {t.close}
