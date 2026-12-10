@@ -380,27 +380,24 @@ handling for impossible states.
 
 ### Workflows
 
-| File                            | Trigger              | What it does                                                   |
-| ------------------------------- | -------------------- | -------------------------------------------------------------- |
-| `.github/workflows/ci.yml`      | PR to `main`, manual | Runs the quality gate and the Rust checks on macOS and Windows |
-| `.github/workflows/version.yml` | push to `main`       | Opens the version pull request, or pushes the release tag      |
-| `.github/workflows/release.yml` | `v*` tag; manual     | Builds the bundles and publishes a **draft** GitHub Release    |
+| File                            | Trigger              | What it does                                                                |
+| ------------------------------- | -------------------- | --------------------------------------------------------------------------- |
+| `.github/workflows/ci.yml`      | PR to `main`, manual | Runs the quality gate and the Rust checks on macOS and Windows              |
+| `.github/workflows/version.yml` | push to `main`       | Opens the version pull request, or pushes the release tag                   |
+| `.github/workflows/release.yml` | `v*` tag; manual     | Builds the bundles, then publishes the GitHub Release once they all succeed |
 
 CI runs two jobs per OS: `gate` (frontend + Python) and `rust` (fmt, clippy, test). Neither needs
 secrets, so they run on pull requests from forks.
 
 ### Branch protection
 
-On `main`, require the status checks to pass before merging. Their names are:
+On `main`, require a single status check: **`CI passed`**. It succeeds when the quality gate and
+the Rust compile check pass on both platforms, and also when they are skipped on purpose, as on the
+version pull request. Do not require the matrix checks themselves: a skipped matrix job reports under
+its unexpanded name (`Quality gate (${{ matrix.os }})`), so the version pull request could never be
+merged.
 
-```
-Quality gate (macos-latest)
-Quality gate (windows-latest)
-Rust compile check (macos-latest)
-Rust compile check (windows-latest)
-```
-
-Settings → Branches → Add branch ruleset → require status checks to pass. Also enable "Require
+Settings → Rules → Rulesets → require status checks to pass. Also enable "Require
 branches to be up to date before merging" so a green check reflects the merged state.
 
 ### Changesets
@@ -442,8 +439,9 @@ Nothing to do by hand. Merging a changeset to `main` does not release:
    `CHANGELOG.md`.
 2. Merging that pull request bumps `package.json`, writes `CHANGELOG.md`, deletes the consumed
    changesets and pushes the `v<version>` tag.
-3. The tag starts `release.yml`, which builds the bundles and attaches them to a **draft** GitHub
-   Release. Review it and publish manually.
+3. The tag starts `release.yml`, which builds the bundles into a draft GitHub Release and
+   publishes it once the macOS and Windows bundles succeed (Linux is best effort). If one fails, the
+   release stays a draft: re-run the failed job and it publishes.
 
 The version PR is the release gate: until it is merged, nothing ships.
 
@@ -543,7 +541,8 @@ new version applies on **Restart now**. Local processing is never blocked by a f
 
 - `src-tauri/tauri.conf.json` → `plugins.updater` holds the **public** key and the endpoint
   `https://github.com/hrenaud/ia-toolbox/releases/latest/download/latest.json`. That URL only follows
-  the latest **published** release, so a draft is never offered to users.
+  the latest **published** release, so a draft left behind by a failed bundle is never offered to
+  users.
 - `src-tauri/tauri.release.conf.json` turns on `bundle.createUpdaterArtifacts`. `release.yml` passes
   it with `--config`. It is kept out of the main config because producing updater artifacts needs
   `TAURI_SIGNING_PRIVATE_KEY`, and `tauri build` fails without it — local builds must not.

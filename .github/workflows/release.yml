@@ -123,3 +123,17 @@ jobs:
           # It lives outside tauri.conf.json because that step needs the
           # private key, and local builds must not.
           args: --target ${{ matrix.target }} --config src-tauri/tauri.release.conf.json
+
+  # Publishes the draft once every required bundle is attached. A failed
+  # macOS or Windows bundle skips this job, so users never get an incomplete
+  # release; Linux is best effort and does not block it. Re-running the failed
+  # bundle job re-runs this one too.
+  publish:
+    name: Publish release
+    needs: bundle
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release edit "$TAG" --draft=false --latest --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
