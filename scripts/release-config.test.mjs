@@ -8,9 +8,10 @@
  * nothing. Neither shows up in a green build, which is why they are asserted
  * here rather than left to a release that nobody is watching closely.
  *
- * The workflow YAML is not covered: no parser is installed, and adding one for
+ * The workflow YAML is not parsed: no parser is installed, and adding one for
  * a test would widen the dependency closure this project keeps deliberately
- * narrow. It is verified by an actual run on GitHub Actions.
+ * narrow. Only a few key lines are checked; the rest is verified by an actual
+ * run on GitHub Actions.
  */
 
 import { readFileSync } from "node:fs";
@@ -106,7 +107,8 @@ describe("in-app updates", () => {
   const releaseConfig = readJson("src-tauri/tauri.release.conf.json");
 
   // The endpoint follows the latest *published* release only, so a draft is
-  // never offered to users before someone has reviewed and published it.
+  // never offered to users. The release workflow publishes it once every
+  // required bundle is attached, so an incomplete release stays a draft.
   it("checks the latest published GitHub release", () => {
     expect(tauriConfig.plugins?.updater?.endpoints).toEqual([
       "https://github.com/hrenaud/ia-toolbox/releases/latest/download/latest.json",
@@ -114,6 +116,13 @@ describe("in-app updates", () => {
     expect(tauriConfig.plugins?.updater?.pubkey).toMatch(
       /^[A-Za-z0-9+/=]{40,}$/,
     );
+  });
+
+  it("publishes the release once the bundles are built", () => {
+    const workflow = read(".github/workflows/release.yml");
+
+    expect(workflow).toContain("needs: bundle");
+    expect(workflow).toContain('gh release edit "$TAG" --draft=false --latest');
   });
 
   // Producing updater artifacts requires the private signing key, and the
