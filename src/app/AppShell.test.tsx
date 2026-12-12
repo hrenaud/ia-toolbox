@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { AppShell } from "./AppShell";
@@ -124,4 +124,17 @@ it("follows system language and theme changes without persisting them", () => {
   });
   expect(document.documentElement.dataset.theme).toBe("dark");
   expect(localStorage.length).toBe(0);
+});
+
+it("opens the user guide from its own navigation entry", async () => {
+  const user = userEvent.setup();
+  render(<AppShell />);
+  const help = screen.getByRole("navigation", { name: "Help" });
+  await user.click(within(help).getByRole("button", { name: "User guide" }));
+  expect(
+    screen.getByRole("heading", { level: 1, name: "User guide" }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("link", { name: "Why convert to Markdown" }),
+  ).toBeVisible();
 });
