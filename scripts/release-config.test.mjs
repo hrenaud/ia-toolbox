@@ -125,6 +125,22 @@ describe("in-app updates", () => {
     expect(workflow).toContain('gh release edit "$TAG" --draft=false --latest');
   });
 
+  // A tag with a suffix (v0.7.0-1) is a test build. It is published as a
+  // prerelease and never marked latest, so the updater, which reads
+  // releases/latest, does not offer it to installed apps. The MSI bundle only
+  // accepts a numeric suffix.
+  it("publishes a suffixed tag as a prerelease that the updater ignores", () => {
+    const workflow = read(".github/workflows/release.yml");
+
+    expect(workflow).toContain(
+      "prerelease: ${{ contains(inputs.tag || github.ref_name, '-') }}",
+    );
+    expect(workflow).toContain('if [[ "$TAG" == *-* ]]; then');
+    expect(workflow).toContain(
+      'gh release edit "$TAG" --draft=false --prerelease --latest=false',
+    );
+  });
+
   // Producing updater artifacts requires the private signing key, and the
   // build fails without it. Local builds must work without release secrets, so
   // only the release workflow turns this on, through an overlay config.
