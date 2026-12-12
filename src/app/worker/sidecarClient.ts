@@ -20,10 +20,15 @@ export type WorkerRequest =
       operation: "convert";
       input_path: string;
       output_directory: string;
-      /** A vision server on this machine that reads images and scans. */
-      ocr?: { server_url: string; model: string; api_key?: string };
+      /** What reads images and scans: a server on this machine, or the built-in engine. */
+      ocr?:
+        | { server_url: string; model: string; api_key?: string }
+        | { embedded: true };
     }
   | { operation: "list_ocr_models"; server_url: string; api_key?: string }
+  | { operation: "ocr_engine_status" }
+  | { operation: "install_ocr_engine" }
+  | { operation: "remove_ocr_engine" }
   | { operation: "analyze"; input_path: string; language?: string }
   | {
       operation: "anonymize";
@@ -83,6 +88,14 @@ export interface Detection extends KeptDetection {
 export type WorkerResult =
   | { id: string; event: "formats"; items: FormatInfo[] }
   | { id: string; event: "models"; models: string[] }
+  | {
+      id: string;
+      event: "ocr_engine";
+      /** False where no engine build exists for this computer. */
+      available: boolean;
+      installed: boolean;
+      download_bytes: number;
+    }
   | {
       id: string;
       event: "result";
@@ -214,6 +227,13 @@ function isEvent(value: unknown): value is WorkerEvent {
     );
   }
   if (value.event === "models") return isCodeList(value.models);
+  if (value.event === "ocr_engine") {
+    return (
+      typeof value.available === "boolean" &&
+      typeof value.installed === "boolean" &&
+      isOffset(value.download_bytes)
+    );
+  }
   if (value.event === "result") {
     if (value.status === "error") {
       return (
@@ -241,6 +261,9 @@ const EXPECTED_REPLY = {
   restore: "file",
   analyze: "analysis",
   list_ocr_models: "models",
+  ocr_engine_status: "engine",
+  install_ocr_engine: "engine",
+  remove_ocr_engine: "engine",
 } as const;
 
 /** The message each operation sends, field by field.
@@ -252,6 +275,9 @@ function fieldsOf(request: WorkerRequest): Record<string, unknown> {
   switch (request.operation) {
     case "list_formats":
     case "list_anonymization_formats":
+    case "ocr_engine_status":
+    case "install_ocr_engine":
+    case "remove_ocr_engine":
       return { operation: request.operation };
     case "analyze":
       // The language is omitted rather than defaulted: a user who has not
@@ -268,13 +294,16 @@ function fieldsOf(request: WorkerRequest): Record<string, unknown> {
         output_directory: request.output_directory,
         ...(request.ocr
           ? {
-              ocr: {
-                server_url: request.ocr.server_url,
-                model: request.ocr.model,
-                ...(request.ocr.api_key
-                  ? { api_key: request.ocr.api_key }
-                  : {}),
-              },
+              ocr:
+                "embedded" in request.ocr
+                  ? { embedded: true }
+                  : {
+                      server_url: request.ocr.server_url,
+                      model: request.ocr.model,
+                      ...(request.ocr.api_key
+                        ? { api_key: request.ocr.api_key }
+                        : {}),
+                    },
             }
           : {}),
       };
@@ -412,9 +441,13 @@ export class SidecarClient {
       !pending ||
       (event.event === "formats" && expected !== "formats") ||
       (event.event === "models" && expected !== "models") ||
-      // Only the operations that open a document report progress.
+      (event.event === "ocr_engine" && expected !== "engine") ||
+      // Only the operations that open a document, or download, report progress.
       (event.event === "progress" &&
-        (expected === "formats" || expected === "models")) ||
+        (expected === "formats" ||
+          expected === "models" ||
+          (expected === "engine" &&
+            pending.operation !== "install_ocr_engine"))) ||
       (event.event === "result" &&
         event.status === "success" &&
         expected !== ("output_path" in event ? "file" : "analysis"))

@@ -77,11 +77,14 @@ export async function startConversion(
             output_directory: outputDirectory,
             ...(ocr
               ? {
-                  ocr: {
-                    server_url: ocr.serverUrl,
-                    model: ocr.model,
-                    api_key: ocr.apiKey,
-                  },
+                  ocr:
+                    "embedded" in ocr
+                      ? { embedded: true as const }
+                      : {
+                          server_url: ocr.serverUrl,
+                          model: ocr.model,
+                          api_key: ocr.apiKey,
+                        },
                 }
               : {}),
           },

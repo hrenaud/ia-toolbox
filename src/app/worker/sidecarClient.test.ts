@@ -541,3 +541,64 @@ it("rejects a model list answering another operation", async () => {
 
   await expect(formats).rejects.toMatchObject({ code: "invalid_response" });
 });
+
+it("sends the built-in engine as OCR for a conversion", async () => {
+  const client = await SidecarClient.start();
+  void client.request({
+    operation: "convert",
+    input_path: "/scan.png",
+    output_directory: "/out",
+    ocr: { embedded: true },
+  });
+
+  expect(sent().ocr).toEqual({ embedded: true });
+});
+
+it("downloads the built-in engine with progress and reports its state", async () => {
+  const client = await SidecarClient.start();
+  const progress = vi.fn();
+  const install = client.request({ operation: "install_ocr_engine" }, progress);
+  const engine = {
+    event: "ocr_engine",
+    available: true,
+    installed: true,
+    download_bytes: 1500,
+  };
+
+  expect(sent()).toEqual({
+    id: expect.any(String),
+    operation: "install_ocr_engine",
+  });
+  emit({ id: sent().id, event: "progress", percent: 40 });
+  emit({ id: sent().id, ...engine });
+
+  expect(progress).toHaveBeenCalledWith(40);
+  expect(await install).toEqual({ id: sent().id, ...engine });
+});
+
+it.each([
+  { event: "ocr_engine", available: "yes", installed: true, download_bytes: 1 },
+  { event: "ocr_engine", available: true, installed: true, download_bytes: -1 },
+])("rejects a malformed engine state", async (engine) => {
+  const client = await SidecarClient.start();
+  const status = client.request({ operation: "ocr_engine_status" });
+
+  emit({ id: sent().id, ...engine });
+
+  await expect(status).rejects.toMatchObject({ code: "invalid_response" });
+});
+
+it("rejects an engine state answering another operation", async () => {
+  const client = await SidecarClient.start();
+  const formats = client.request({ operation: "list_formats" });
+
+  emit({
+    id: sent().id,
+    event: "ocr_engine",
+    available: true,
+    installed: false,
+    download_bytes: 1,
+  });
+
+  await expect(formats).rejects.toMatchObject({ code: "invalid_response" });
+});

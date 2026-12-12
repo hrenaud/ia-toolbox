@@ -59,6 +59,12 @@ describe("local settings", () => {
     saveSettings({ locale: null, theme: "system", ocr: null });
     expect(localStorage.length).toBe(0);
   });
+  it("remembers the built-in OCR engine", () => {
+    saveSettings({ locale: null, theme: "system", ocr: { embedded: true } });
+    expect(loadSettings().ocr).toEqual({ embedded: true });
+    localStorage.setItem("ia-toolbox.ocr", '{"embedded":"yes"}');
+    expect(loadSettings().ocr).toBeNull();
+  });
   it("ignores invalid saved values", () => {
     localStorage.setItem("ia-toolbox.locale", "xx");
     localStorage.setItem("ia-toolbox.theme", "sepia");

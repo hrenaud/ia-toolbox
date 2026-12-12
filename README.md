@@ -48,16 +48,27 @@ In every case the original file is left untouched and the rest of the batch cont
 ### Text recognition (OCR)
 
 Text recognition is off by default. Without it, images cannot be converted and the text of a scanned
-page is not read. To turn it on, open **Settings**, choose **Vision server on this computer** under Text recognition,
-and pick one of the server's models.
+page is not read. To turn it on, open **Settings** and choose one of two modes under Text recognition.
 
-The app does not include a recognition model. It sends images to a vision model that you run
-yourself **on this computer**, through any server that speaks the OpenAI chat API — for example
+**Built-in model (download once).** The app downloads [GLM-OCR](https://huggingface.co/zai-org/GLM-OCR)
+0.9B (MIT license) and the [llama.cpp](https://github.com/ggml-org/llama.cpp) engine (MIT license)
+when you click **Download the model**. The size and the minimum requirements are shown first:
+
+- about 1.5 GB to download, kept in the app's data folder;
+- at least 4 GB of RAM;
+- macOS (Apple silicon or Intel) or 64-bit Windows.
+
+Each file is pinned and checked against its SHA-256 checksum before use. The download can be
+cancelled; files already checked are kept for the next attempt. After that, recognition runs
+offline: the engine starts on this computer only when a document holds an image, listens only on
+`127.0.0.1`, and stops when the conversion ends. **Remove the model** deletes every downloaded file.
+
+**Vision server on this computer.** The app sends images to a vision model that you run yourself
+**on this computer**, through any server that speaks the OpenAI chat API — for example
 [Ollama](https://ollama.com) (`http://localhost:11434/v1`) or [LM Studio](https://lmstudio.ai)
-(`http://localhost:1234/v1`). Choose a model that can read images.
-
-If your server asks for an API key, enter it in **API key**. The app keeps it in its settings on
-this computer and sends it only to the local server.
+(`http://localhost:1234/v1`). Choose a model that can read images. If your server asks for an API
+key, enter it in **API key**. The app keeps it in its settings on this computer and sends it only to
+the local server.
 
 - **Your documents stay on this computer.** Only `localhost`, `127.0.0.1` and `::1` addresses are
   accepted, and system proxy settings are ignored, so an image is never sent over the network.

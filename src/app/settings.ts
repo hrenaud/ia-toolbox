@@ -2,12 +2,14 @@ import type { Locale } from "./i18n";
 import type { ThemePreference } from "./theme";
 
 /** A vision server on this machine, and the model that reads the images. */
-export interface OcrSettings {
+export interface OcrServer {
   serverUrl: string;
   model: string;
   /** Only for servers that ask for one. */
   apiKey?: string;
 }
+/** A server of the user's, or the engine the app downloads itself. */
+export type OcrSettings = OcrServer | { embedded: true };
 export interface Settings {
   locale: Locale | null;
   theme: ThemePreference;
@@ -17,6 +19,7 @@ export interface Settings {
 function loadOcr(): OcrSettings | null {
   try {
     const saved = JSON.parse(localStorage.getItem("ia-toolbox.ocr") ?? "null");
+    if (saved?.embedded === true) return { embedded: true };
     return typeof saved?.serverUrl === "string" &&
       typeof saved?.model === "string"
       ? {

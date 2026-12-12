@@ -19,6 +19,8 @@ export const WORKER_ERROR_CODES = [
   "ocr_key_refused",
   "ocr_model_missing",
   "ocr_failed",
+  "ocr_engine_missing",
+  "ocr_engine_failed",
 ] as const;
 
 type Translations = Record<keyof typeof en, string>;
