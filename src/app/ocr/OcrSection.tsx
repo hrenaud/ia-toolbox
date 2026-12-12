@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { en } from "../locales/en";
 import type { OcrSettings } from "../settings";
+import { EmbeddedEngine } from "./EmbeddedEngine";
 import { listOcrModels } from "./ocrApi";
 
 // Ollama's address; LM Studio users change the port.
@@ -15,10 +16,15 @@ interface Props {
 // Nothing is contacted until the user asks for the models, and the worker
 // refuses any address that is not this computer.
 export function OcrSection({ t, ocr, onChange }: Props) {
-  const [enabled, setEnabled] = useState(ocr !== null);
-  const [serverUrl, setServerUrl] = useState(ocr?.serverUrl ?? DEFAULT_SERVER);
-  const [apiKey, setApiKey] = useState(ocr?.apiKey ?? "");
-  const [models, setModels] = useState<string[]>(ocr ? [ocr.model] : []);
+  const server = ocr && !("embedded" in ocr) ? ocr : null;
+  const [mode, setMode] = useState(
+    ocr === null ? "off" : server ? "local" : "embedded",
+  );
+  const [serverUrl, setServerUrl] = useState(
+    server?.serverUrl ?? DEFAULT_SERVER,
+  );
+  const [apiKey, setApiKey] = useState(server?.apiKey ?? "");
+  const [models, setModels] = useState<string[]>(server ? [server.model] : []);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,16 +58,20 @@ export function OcrSection({ t, ocr, onChange }: Props) {
       <label htmlFor="ocr-mode">{t["ocr.mode"]}</label>
       <select
         id="ocr-mode"
-        value={enabled ? "local" : "off"}
+        value={mode}
         onChange={(event) => {
-          setEnabled(event.target.value === "local");
-          forget();
+          setMode(event.target.value);
+          setModels([]);
+          setError(null);
+          onChange(null);
         }}
       >
         <option value="off">{t["ocr.off"]}</option>
+        <option value="embedded">{t["ocr.embedded"]}</option>
         <option value="local">{t["ocr.local"]}</option>
       </select>
-      {enabled && (
+      {mode === "embedded" && <EmbeddedEngine t={t} onChange={onChange} />}
+      {mode === "local" && (
         <>
           <label htmlFor="ocr-server">{t["ocr.server"]}</label>
           <input
@@ -97,7 +107,7 @@ export function OcrSection({ t, ocr, onChange }: Props) {
               <label htmlFor="ocr-model">{t["ocr.model"]}</label>
               <select
                 id="ocr-model"
-                value={ocr?.model ?? ""}
+                value={server?.model ?? ""}
                 onChange={(event) =>
                   onChange(
                     event.target.value

@@ -3,7 +3,8 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from document_worker.ocr import OcrError, OcrSettings
+from document_worker import embedded_ocr
+from document_worker.ocr import EmbeddedOcr, OcrError, OcrSettings
 
 PASSWORD_PROTECTED_MESSAGE = (
     "This file is protected by a password. Remove the protection in the "
@@ -60,6 +61,12 @@ _OCR_MESSAGES = {
     "ocr_key_refused": "Check the local OCR server's API key in Settings.",
     "ocr_model_missing": "Install the OCR model on the local server, then retry.",
     "ocr_failed": "The local OCR server could not read this file.",
+    "ocr_engine_unavailable": "The built-in OCR model is not available on this computer.",
+    "ocr_engine_missing": "Download the built-in OCR model in Settings, then retry.",
+    "ocr_engine_failed": "The built-in OCR model could not start. Close other applications to free memory, then retry.",
+    "ocr_download_failed": "Check the internet connection, then retry the download.",
+    "ocr_download_corrupt": "The download was damaged. Retry it.",
+    "ocr_disk_full": "Free some disk space, then retry the download.",
 }
 
 
@@ -70,7 +77,9 @@ def ocr_error(code: str) -> "ConversionResult":
 
 
 def convert_file(
-    input_path: Path, output_directory: Path, ocr: OcrSettings | None = None
+    input_path: Path,
+    output_directory: Path,
+    ocr: OcrSettings | EmbeddedOcr | None = None,
 ) -> ConversionResult:
     """
     Convert a document file to Markdown.
@@ -81,7 +90,8 @@ def convert_file(
     Arguments:
         input_path: Absolute path to the input file.
         output_directory: Absolute path to the directory for output.
-        ocr: The local vision server to read images with, or None for no OCR.
+        ocr: The local vision server or the built-in engine to read images
+            with, or None for no OCR.
 
     Returns:
         ConversionResult with status, output_path (if success), or error_code and message.
@@ -125,8 +135,14 @@ def convert_file(
     if is_image and ocr is None:
         return ocr_error("ocr_required")
 
-    client = None
-    if ocr is not None:
+    client, model, prompt = None, None, _OCR_PROMPT
+    if isinstance(ocr, EmbeddedOcr):
+        if not embedded_ocr.installed():
+            return ocr_error("ocr_engine_missing")
+        # Starts the engine on the first image only.
+        client = embedded_ocr.EmbeddedVisionClient()
+        model, prompt = embedded_ocr.MODEL_NAME, embedded_ocr.PROMPT
+    elif ocr is not None:
         from document_worker.ocr import LocalVisionClient, list_models
 
         # Checked up front: the plugin drops a failed call without a word.
@@ -136,6 +152,7 @@ def convert_file(
             client = LocalVisionClient(ocr.server_url, ocr.api_key)
         except OcrError as error:
             return ocr_error(error.code)
+        model = ocr.model
 
     # Perform conversion (import here to preserve output isolation)
     try:
@@ -175,25 +192,25 @@ def convert_file(
 
             # Registered ahead of the plain PDF and Office converters.
             markitdown_ocr.register_converters(
-                converter, llm_client=client, llm_model=ocr.model
+                converter, llm_client=client, llm_model=model, llm_prompt=prompt
             )
             converter.register_converter(ImageConverter())
 
         # Convert the file
         # Given per call: the constructor keeps them only with the built-ins.
         llm = (
-            {"llm_client": client, "llm_model": ocr.model, "llm_prompt": _OCR_PROMPT}
+            {"llm_client": client, "llm_model": model, "llm_prompt": prompt}
             if client is not None
             else {}
         )
         result = converter.convert_local(input_path, **llm)
         text_content = result.text_content
         if is_image and client.failures:
-            return ocr_error("ocr_failed")
+            return ocr_error(getattr(client, "error", None) or "ocr_failed")
 
     except Exception as error:  # noqa: BLE001 - isolate each file and never expose library exceptions
         if client is not None and client.failures:
-            return ocr_error("ocr_failed")
+            return ocr_error(getattr(client, "error", None) or "ocr_failed")
         # A password failure gets its own code: "check file and folder access"
         # is wrong advice for a file that is readable but encrypted.
         if _is_password_error(error):
@@ -209,6 +226,10 @@ def convert_file(
             error_code="processing_failed",
             message="Could not process this file. Check file and folder access, then retry.",
         )
+    finally:
+        # Stops the built-in engine, if an image started it.
+        if isinstance(client, embedded_ocr.EmbeddedVisionClient):
+            client.close()
 
     # Find the next available output filename
     output_path = _find_available_output_path(output_directory, input_path.stem)

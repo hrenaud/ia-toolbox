@@ -28,10 +28,35 @@ export const en = {
   // Text recognition (OCR)
   "ocr.title": "Text recognition (OCR)",
   "ocr.help":
-    "Reads images and scanned pages with a vision model running on this computer, for example in Ollama or LM Studio. Documents never leave this computer.",
+    "Reads images and scanned pages with a vision model running on this computer: the built-in model, downloaded once, or your own server such as Ollama or LM Studio. Documents never leave this computer.",
   "ocr.mode": "Text recognition",
   "ocr.off": "Off",
   "ocr.local": "Vision server on this computer",
+  "ocr.embedded": "Built-in model (download once)",
+  "ocr.embedded.checking": "Checking the built-in model…",
+  "ocr.embedded.unavailable":
+    "The built-in model is not available on this computer. Use a vision server instead.",
+  "ocr.embedded.size":
+    "The model and its engine take {size} GB to download. After that, text recognition works offline.",
+  "ocr.embedded.requirements":
+    "Minimum: 4 GB of RAM, free disk space for the download, macOS (Apple silicon or Intel) or 64-bit Windows.",
+  "ocr.embedded.download": "Download the model",
+  "ocr.embedded.downloading": "Model download",
+  "ocr.embedded.downloadingPercent": "Downloading and checking… {percent}%",
+  "ocr.embedded.cancel": "Cancel the download",
+  "ocr.embedded.cancelled":
+    "Download cancelled. Files already checked are kept for next time.",
+  "ocr.embedded.ready":
+    "The built-in model is ready. Images and scans will be read on this computer.",
+  "ocr.embedded.remove": "Remove the model",
+  "ocr.failure.ocr_engine_unavailable":
+    "The built-in model is not available on this computer. Use a vision server instead.",
+  "ocr.failure.ocr_download_failed":
+    "The download did not finish. Check the internet connection, then try again.",
+  "ocr.failure.ocr_download_corrupt":
+    "The downloaded files were damaged and were deleted. Try again.",
+  "ocr.failure.ocr_disk_full":
+    "There is not enough free disk space. Free some space, then try again.",
   "ocr.server": "Server address",
   "ocr.apiKey": "API key (only if the server asks for one)",
   "ocr.findModels": "Find models",
@@ -123,6 +148,10 @@ export const en = {
     "The OCR model chosen in Settings is no longer on the server. Choose another one.",
   "conversion.failure.ocr_failed":
     "The OCR server could not read this image. Check that the chosen model can read images.",
+  "conversion.failure.ocr_engine_missing":
+    "The built-in OCR model is not installed. Download it again in Settings.",
+  "conversion.failure.ocr_engine_failed":
+    "The built-in OCR model could not start. Close other applications to free memory, then try again.",
   "conversion.note.ocr_incomplete":
     "Some images could not be read by the OCR server. Their text may be missing from the Markdown file.",
   "conversion.failure.write_failed":
@@ -340,7 +369,7 @@ export const en = {
     "Turns a document into a Markdown file: plain text that keeps the titles, lists and tables. It is the best format to give to an AI assistant.\n\n- Formats: Word (.docx), Excel (.xlsx, .xls), PowerPoint (.pptx), PDF, web pages (.html), text (.txt, .md), CSV, JSON, EPUB, Jupyter notebooks (.ipynb) and ZIP archives. The full list is shown on the page.\n- Images (.png, .jpg) need text recognition (OCR): see the next section.\n- OpenDocument files (.odt, .ods, .odp) are not supported. Save them in Word, Excel or PowerPoint format first.\n- A file protected by a password cannot be read. Remove the protection in the original application, save a copy, then try again.\n\nEach result is named like the original, with .md at the end. If that file already exists, a number is added, as in report (2).md: nothing is ever overwritten.",
   "guide.ocr.title": "Read images and scans (OCR)",
   "guide.ocr.body":
-    "Text recognition (OCR) reads the text in images and scanned pages. It is off by default. It needs a vision model running on this computer, in a free application such as Ollama or LM Studio.\n\n1. Install Ollama or LM Studio, then download a vision model in it.\n2. In Settings, under Text recognition, choose “Vision server on this computer”.\n3. Check the server address: http://localhost:11434/v1 for Ollama, http://localhost:1234/v1 for LM Studio.\n4. Click “Find models”, then choose the model.\n\nOnce OCR is on, you can convert images, and the images inside PDF, Word, PowerPoint and Excel files are read too. Only a server on this computer is accepted, so your documents never leave it. Enter an API key only if your server asks for one.",
+    "Text recognition (OCR) reads the text in images and scanned pages. It is off by default. It needs a vision model running on this computer.\n\nThe simplest way is the built-in model:\n\n1. In Settings, under Text recognition, choose “Built-in model (download once)”.\n2. Read the download size and the minimum requirements, then click “Download the model”. You can cancel at any time.\n3. When the model is ready, text recognition works offline. “Remove the model” frees the disk space.\n\nYou can use your own vision server instead, in a free application such as Ollama or LM Studio:\n\n1. Install Ollama or LM Studio, then download a vision model in it.\n2. In Settings, under Text recognition, choose “Vision server on this computer”.\n3. Check the server address: http://localhost:11434/v1 for Ollama, http://localhost:1234/v1 for LM Studio.\n4. Click “Find models”, then choose the model.\n\nOnce OCR is on, you can convert images, and the images inside PDF, Word, PowerPoint and Excel files are read too. Only a server on this computer is accepted, so your documents never leave it. Enter an API key only if your server asks for one.",
   "guide.anonymize.title": "Anonymize documents",
   "guide.anonymize.body":
     "Finds personal information (names, email addresses, phone numbers, bank details, social security numbers…) and creates a copy where it is replaced. Supported formats: Word (.docx), Excel (.xlsx), PowerPoint (.pptx), text, Markdown, CSV and TSV, JSON, XML and HTML. For a PDF, convert it to Markdown first, then anonymize the Markdown file.\n\n1. Select the files and the output folder.\n2. Click “Find personal information”.\n3. Review what was found. Nothing is ticked at first: tick what must be replaced. If the document language is wrong, correct it. If a type is wrong (a place read as a name), change it in its menu.\n4. Choose how to replace: a label such as [PERSON 1] (recommended: the text stays readable) or characters such as ●●●●●.\n5. If you will need the original information back later, tick “Allow restoring this document later” and choose a password.\n6. Click “Create the anonymized copy”.\n\n- The copy is named like the original with -anonymized at the end. Your file is never modified.\n- Detection is automatic and can miss things or make mistakes: always read the list. The “Less likely” group holds single words that are often ordinary words.\n- Lines marked “Shown only” cannot be rewritten (tracked changes, document properties…). Remove them in the original application if needed.",

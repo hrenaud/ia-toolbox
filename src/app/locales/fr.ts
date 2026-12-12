@@ -31,10 +31,36 @@ export const fr: Record<keyof typeof en, string> = {
   // Reconnaissance de texte (ROC)
   "ocr.title": "Reconnaissance de texte (ROC)",
   "ocr.help":
-    "Lit les images et les pages numérisées avec un modèle de vision installé sur cet ordinateur, par exemple dans Ollama ou LM Studio. Les documents ne quittent jamais cet ordinateur.",
+    "Lit les images et les pages numérisées avec un modèle de vision sur cet ordinateur : le modèle intégré, téléchargé une fois, ou votre propre serveur comme Ollama ou LM Studio. Les documents ne quittent jamais cet ordinateur.",
   "ocr.mode": "Reconnaissance de texte",
   "ocr.off": "Désactivée",
   "ocr.local": "Serveur de vision sur cet ordinateur",
+  "ocr.embedded": "Modèle intégré (téléchargé une fois)",
+  "ocr.embedded.checking": "Vérification du modèle intégré…",
+  "ocr.embedded.unavailable":
+    "Le modèle intégré n’est pas disponible sur cet ordinateur. Utilisez plutôt un serveur de vision.",
+  "ocr.embedded.size":
+    "Le modèle et son moteur représentent {size} Go à télécharger. Ensuite, la reconnaissance de texte fonctionne hors ligne.",
+  "ocr.embedded.requirements":
+    "Minimum : 4 Go de mémoire vive (RAM), l’espace disque libre du téléchargement, macOS (Apple silicon ou Intel) ou Windows 64 bits.",
+  "ocr.embedded.download": "Télécharger le modèle",
+  "ocr.embedded.downloading": "Téléchargement du modèle",
+  "ocr.embedded.downloadingPercent":
+    "Téléchargement et vérification… {percent} %",
+  "ocr.embedded.cancel": "Annuler le téléchargement",
+  "ocr.embedded.cancelled":
+    "Téléchargement annulé. Les fichiers déjà vérifiés sont gardés pour la prochaine fois.",
+  "ocr.embedded.ready":
+    "Le modèle intégré est prêt. Les images et les numérisations seront lues sur cet ordinateur.",
+  "ocr.embedded.remove": "Supprimer le modèle",
+  "ocr.failure.ocr_engine_unavailable":
+    "Le modèle intégré n’est pas disponible sur cet ordinateur. Utilisez plutôt un serveur de vision.",
+  "ocr.failure.ocr_download_failed":
+    "Le téléchargement n’a pas abouti. Vérifiez la connexion internet, puis réessayez.",
+  "ocr.failure.ocr_download_corrupt":
+    "Les fichiers téléchargés étaient endommagés et ont été supprimés. Réessayez.",
+  "ocr.failure.ocr_disk_full":
+    "L’espace disque libre est insuffisant. Libérez de la place, puis réessayez.",
   "ocr.server": "Adresse du serveur",
   "ocr.apiKey": "Clé d'API (seulement si le serveur en demande une)",
   "ocr.findModels": "Chercher les modèles",
@@ -130,6 +156,10 @@ export const fr: Record<keyof typeof en, string> = {
     "Le modèle de ROC choisi dans les Paramètres n’est plus sur le serveur. Choisissez-en un autre.",
   "conversion.failure.ocr_failed":
     "Le serveur de ROC n’a pas pu lire cette image. Vérifiez que le modèle choisi sait lire les images.",
+  "conversion.failure.ocr_engine_missing":
+    "Le modèle de ROC intégré n’est pas installé. Téléchargez-le à nouveau dans les paramètres.",
+  "conversion.failure.ocr_engine_failed":
+    "Le modèle de ROC intégré n’a pas pu démarrer. Fermez d’autres applications pour libérer de la mémoire, puis réessayez.",
   "conversion.note.ocr_incomplete":
     "Certaines images n’ont pas pu être lues par le serveur de ROC. Leur texte peut manquer dans le fichier Markdown.",
   "conversion.failure.write_failed":
@@ -350,7 +380,7 @@ export const fr: Record<keyof typeof en, string> = {
     "Transforme un document en fichier Markdown : du texte simple qui garde les titres, les listes et les tableaux. C’est le meilleur format à donner à un assistant IA.\n\n- Formats : Word (.docx), Excel (.xlsx, .xls), PowerPoint (.pptx), PDF, pages web (.html), texte (.txt, .md), CSV, JSON, EPUB, carnets Jupyter (.ipynb) et archives ZIP. La liste complète est affichée sur la page.\n- Les images (.png, .jpg) demandent la reconnaissance de texte (ROC) : voir la section suivante.\n- Les fichiers OpenDocument (.odt, .ods, .odp) ne sont pas pris en charge. Enregistrez-les d’abord au format Word, Excel ou PowerPoint.\n- Un fichier protégé par un mot de passe ne peut pas être lu. Retirez la protection dans l’application d’origine, enregistrez une copie, puis réessayez.\n\nChaque résultat porte le nom de l’original, suivi de .md. Si ce fichier existe déjà, un numéro est ajouté, comme dans rapport (2).md : rien n’est jamais écrasé.",
   "guide.ocr.title": "Lire les images et les scans (ROC)",
   "guide.ocr.body":
-    "La reconnaissance de texte (ROC, ou OCR en anglais) lit le texte des images et des pages scannées. Elle est désactivée par défaut. Elle utilise un modèle de vision installé sur cet ordinateur, dans une application gratuite comme Ollama ou LM Studio.\n\n1. Installez Ollama ou LM Studio, puis téléchargez-y un modèle de vision.\n2. Dans les Paramètres, sous Reconnaissance de texte, choisissez « Serveur de vision sur cet ordinateur ».\n3. Vérifiez l’adresse du serveur : http://localhost:11434/v1 pour Ollama, http://localhost:1234/v1 pour LM Studio.\n4. Cliquez sur « Chercher les modèles », puis choisissez le modèle.\n\nUne fois la ROC activée, vous pouvez convertir des images, et les images contenues dans les PDF, Word, PowerPoint et Excel sont lues aussi. Seul un serveur sur cet ordinateur est accepté : vos documents ne le quittent jamais. Ne saisissez une clé d’API que si votre serveur en demande une.",
+    "La reconnaissance de texte (ROC, ou OCR en anglais) lit le texte des images et des pages scannées. Elle est désactivée par défaut. Elle utilise un modèle de vision qui fonctionne sur cet ordinateur.\n\nLe plus simple est le modèle intégré :\n\n1. Dans les Paramètres, sous Reconnaissance de texte, choisissez « Modèle intégré (téléchargé une fois) ».\n2. Lisez la taille du téléchargement et la configuration minimale, puis cliquez sur « Télécharger le modèle ». Vous pouvez annuler à tout moment.\n3. Une fois le modèle prêt, la reconnaissance de texte fonctionne hors ligne. « Supprimer le modèle » libère l’espace disque.\n\nVous pouvez aussi utiliser votre propre serveur de vision, dans une application gratuite comme Ollama ou LM Studio :\n\n1. Installez Ollama ou LM Studio, puis téléchargez-y un modèle de vision.\n2. Dans les Paramètres, sous Reconnaissance de texte, choisissez « Serveur de vision sur cet ordinateur ».\n3. Vérifiez l’adresse du serveur : http://localhost:11434/v1 pour Ollama, http://localhost:1234/v1 pour LM Studio.\n4. Cliquez sur « Chercher les modèles », puis choisissez le modèle.\n\nUne fois la ROC activée, vous pouvez convertir des images, et les images contenues dans les PDF, Word, PowerPoint et Excel sont lues aussi. Seul un serveur sur cet ordinateur est accepté : vos documents ne le quittent jamais. Ne saisissez une clé d’API que si votre serveur en demande une.",
   "guide.anonymize.title": "Anonymiser des documents",
   "guide.anonymize.body":
     "Repère les informations personnelles (noms, adresses e-mail, numéros de téléphone, coordonnées bancaires, numéros de sécurité sociale…) et crée une copie où elles sont remplacées. Formats pris en charge : Word (.docx), Excel (.xlsx), PowerPoint (.pptx), texte, Markdown, CSV et TSV, JSON, XML et HTML. Pour un PDF, convertissez-le d’abord en Markdown, puis anonymisez le fichier Markdown.\n\n1. Sélectionnez les fichiers et le dossier de sortie.\n2. Cliquez sur « Rechercher les informations personnelles ».\n3. Vérifiez ce qui a été trouvé. Rien n’est coché au départ : cochez ce qui doit être remplacé. Si la langue du document est fausse, corrigez-la. Si un type est faux (un lieu lu comme un nom), changez-le dans son menu.\n4. Choisissez comment remplacer : une étiquette comme [PERSONNE 1] (recommandé : le texte reste lisible) ou des caractères comme ●●●●●.\n5. Si vous aurez besoin de retrouver les informations d’origine, cochez « Permettre de restaurer ce document plus tard » et choisissez un mot de passe.\n6. Cliquez sur « Créer la copie anonymisée ».\n\n- La copie porte le nom de l’original suivi de -anonymise. Votre fichier n’est jamais modifié.\n- La détection est automatique et peut oublier des éléments ou se tromper : lisez toujours la liste. Le groupe « Moins probables » réunit des mots isolés qui sont souvent des mots ordinaires.\n- Les lignes « Signalé seulement » ne peuvent pas être réécrites (modifications suivies, propriétés du document…). Retirez-les dans l’application d’origine si besoin.",

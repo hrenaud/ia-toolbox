@@ -80,6 +80,13 @@ def process_request(request):
             return
         yield {"id": request.id, "event": "models", "models": models}
         return
+    if request.operation in (
+        "ocr_engine_status",
+        "install_ocr_engine",
+        "remove_ocr_engine",
+    ):
+        yield from process_engine(request)
+        return
     if request.operation in ("analyze", "anonymize", "restore"):
         yield from process_anonymization(request)
         return
@@ -100,6 +107,25 @@ def process_request(request):
         "output_path": result.output_path,
         "notes": result.notes,
     }
+
+
+def process_engine(request):
+    """Report, download or remove the built-in OCR engine."""
+    from document_worker import embedded_ocr
+    from document_worker.conversion import ocr_error
+    from document_worker.ocr import OcrError
+
+    try:
+        if request.operation == "install_ocr_engine":
+            for percent in embedded_ocr.install():
+                yield {"id": request.id, "event": "progress", "percent": percent}
+        elif request.operation == "remove_ocr_engine":
+            embedded_ocr.remove()
+    except OcrError as error:
+        failure = ocr_error(error.code)
+        yield error_result(request.id, failure.error_code, failure.message)
+        return
+    yield {"id": request.id, "event": "ocr_engine", **embedded_ocr.status()}
 
 
 def process_anonymization(request):

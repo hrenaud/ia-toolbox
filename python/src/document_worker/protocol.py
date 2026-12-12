@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from uuid import UUID
 
-from document_worker.ocr import OcrSettings
+from document_worker.ocr import EmbeddedOcr, OcrSettings
 
 # Which paths each operation requires. Validation is per operation because
 # `analyze` writes nothing: demanding an output folder for it would be a lie
@@ -14,6 +14,9 @@ _OPERATIONS: dict[str, tuple[str, ...]] = {
     "list_formats": (),
     "list_anonymization_formats": (),
     "list_ocr_models": (),
+    "ocr_engine_status": (),
+    "install_ocr_engine": (),
+    "remove_ocr_engine": (),
     "convert": ("input_path", "output_directory"),
     "analyze": ("input_path",),
     "anonymize": ("input_path", "output_directory"),
@@ -77,7 +80,7 @@ class Request:
     detections: tuple[KeptDetection, ...] = ()
     key_path: Path | None = None
     password: str | None = field(default=None, repr=False)
-    ocr: OcrSettings | None = None
+    ocr: OcrSettings | EmbeddedOcr | None = None
     server_url: str | None = None
     api_key: str | None = field(default=None, repr=False)
 
@@ -161,7 +164,7 @@ def _text(data: dict, name: str, request_id: str) -> str:
     return value
 
 
-def _ocr(data: dict, request_id: str) -> OcrSettings | None:
+def _ocr(data: dict, request_id: str) -> OcrSettings | EmbeddedOcr | None:
     """Read the optional OCR settings. Whether the server is local is the
     conversion's call, which answers it with a code the UI can explain."""
     value = data.get("ocr")
@@ -169,6 +172,10 @@ def _ocr(data: dict, request_id: str) -> OcrSettings | None:
         return None
     if not isinstance(value, dict):
         raise RequestError("invalid_request", _INVALID_PAYLOAD, request_id)
+    if "embedded" in value:
+        if value["embedded"] is not True:
+            raise RequestError("invalid_request", _INVALID_PAYLOAD, request_id)
+        return EmbeddedOcr()
     return OcrSettings(
         server_url=_text(value, "server_url", request_id),
         model=_text(value, "model", request_id),
