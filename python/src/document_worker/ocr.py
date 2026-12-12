@@ -33,6 +33,11 @@ class OcrSettings:
     api_key: str | None = field(default=None, repr=False)
 
 
+@dataclass(frozen=True)
+class EmbeddedOcr:
+    """Read images with the built-in engine rather than a server of the user's."""
+
+
 class OcrError(Exception):
     """An OCR failure the UI can translate. Carries no document data."""
 

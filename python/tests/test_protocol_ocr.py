@@ -6,7 +6,8 @@ import pytest
 from PIL import Image
 from test_protocol import A_FILE, A_FOLDER, messages, request
 
-from document_worker.ocr import OcrSettings
+from document_worker.main import process_request
+from document_worker.ocr import EmbeddedOcr, OcrSettings
 from document_worker.protocol import RequestError, parse_request
 
 
@@ -122,3 +123,82 @@ def test_an_image_converts_through_the_worker(tmp_path, vision_server):
     assert result["status"] == "success"
     assert result["notes"] == []
     assert vision_server.requests
+
+
+# --- Built-in engine ----------------------------------------------------------
+
+
+def test_convert_can_ask_for_the_built_in_engine():
+    parsed = parse(
+        request(
+            "convert",
+            input_path=str(A_FILE),
+            output_directory=str(A_FOLDER),
+            ocr={"embedded": True},
+        )
+    )
+    assert parsed.ocr == EmbeddedOcr()
+
+
+@pytest.mark.parametrize("ocr", [{"embedded": False}, {"embedded": "yes"}])
+def test_a_malformed_built_in_choice_is_refused(ocr):
+    item = request(
+        "convert", input_path=str(A_FILE), output_directory=str(A_FOLDER), ocr=ocr
+    )
+    with pytest.raises(RequestError) as error:
+        parse(item)
+    assert error.value.code == "invalid_request"
+
+
+@pytest.mark.parametrize(
+    "operation", ["ocr_engine_status", "install_ocr_engine", "remove_ocr_engine"]
+)
+def test_engine_operations_take_no_fields(operation):
+    assert parse(request(operation)).operation == operation
+
+
+def run(operation):
+    return list(process_request(parse(request(operation))))
+
+
+def test_engine_status_is_reported(engine):
+    events = run("ocr_engine_status")
+
+    assert len(events) == 1
+    assert events[0]["event"] == "ocr_engine"
+    assert events[0]["available"] is True
+    assert events[0]["installed"] is False
+    assert events[0]["download_bytes"] > 0
+
+
+def test_install_reports_progress_then_the_new_status(engine):
+    events = run("install_ocr_engine")
+
+    progress = [e["percent"] for e in events if e["event"] == "progress"]
+    assert progress[-1] == 100
+    assert events[-1]["event"] == "ocr_engine"
+    assert events[-1]["installed"] is True
+
+
+def test_a_failed_install_is_an_error_result(engine):
+    engine.server.files.clear()
+
+    events = run("install_ocr_engine")
+
+    assert events[-1]["status"] == "error"
+    assert events[-1]["error_code"] == "ocr_download_failed"
+    assert events[-1]["message"]
+
+
+def test_remove_reports_the_new_status(installed_engine):
+    events = run("remove_ocr_engine")
+
+    assert events == [
+        {
+            "id": events[0]["id"],
+            "event": "ocr_engine",
+            "available": True,
+            "installed": False,
+            "download_bytes": events[0]["download_bytes"],
+        }
+    ]
