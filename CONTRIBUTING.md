@@ -449,6 +449,23 @@ The version pull request runs the same checks as any other, because it is pushed
 `RELEASE_PR_TOKEN`. If the release tag is on the remote but no build started, re-run `release.yml`
 from Actions → Release → Run workflow with that tag.
 
+#### Test builds (prereleases)
+
+To try unreleased changes in signed bundles without shipping them, push a tag with a numeric
+suffix (the MSI format accepts only a number there) from a commit whose `package.json` carries the
+same version, for example `0.7.0-1` and `v0.7.0-1`. Keep that commit off `main` so that the pending
+changesets and the version pull request are untouched:
+
+```bash
+git switch -c prerelease/v0.7.0-1 main
+npm pkg set version=0.7.0-1
+git commit -am "chore(release): 0.7.0-1 prerelease"
+git tag v0.7.0-1 && git push origin v0.7.0-1
+```
+
+`release.yml` publishes it as a GitHub **prerelease**, never marked latest. Installed apps are not
+offered it, because the updater reads `releases/latest`.
+
 #### Where the version lives
 
 `package.json` is the only file with a real version. `src-tauri/tauri.conf.json` sets

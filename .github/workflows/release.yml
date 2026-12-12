@@ -118,7 +118,9 @@ jobs:
           tagName: ${{ inputs.tag || github.ref_name }}
           releaseName: IA Toolbox ${{ inputs.tag || github.ref_name }}
           releaseDraft: true
-          prerelease: false
+          # A tag with a suffix, such as v0.7.0-1, is a test build. The MSI
+          # format only accepts a numeric suffix.
+          prerelease: ${{ contains(inputs.tag || github.ref_name, '-') }}
           # The overlay turns on signed updater artifacts (.sig + latest.json).
           # It lives outside tauri.conf.json because that step needs the
           # private key, and local builds must not.
@@ -133,7 +135,14 @@ jobs:
     needs: bundle
     runs-on: ubuntu-latest
     steps:
-      - run: gh release edit "$TAG" --draft=false --latest --repo "$GITHUB_REPOSITORY"
+      # A prerelease is never marked latest: the updater reads
+      # releases/latest, so installed apps are not offered a test build.
+      - run: |
+          if [[ "$TAG" == *-* ]]; then
+            gh release edit "$TAG" --draft=false --prerelease --latest=false --repo "$GITHUB_REPOSITORY"
+          else
+            gh release edit "$TAG" --draft=false --latest --repo "$GITHUB_REPOSITORY"
+          fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.tag || github.ref_name }}
