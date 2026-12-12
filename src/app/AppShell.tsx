@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnonymizationPage } from "../features/anonymization/AnonymizationPage";
 import { RestorationPage } from "../features/restoration/RestorationPage";
 import { ConversionPage } from "../features/conversion/ConversionPage";
+import { GuidePage } from "../features/guide/GuidePage";
 import { dictionaries, getInitialLocale, type Locale } from "./i18n";
 import { loadSettings, saveSettings, type Settings } from "./settings";
 import { getTheme, type ThemePreference } from "./theme";
@@ -15,9 +16,9 @@ export function AppShell() {
   const [systemIsDark, setSystemIsDark] = useState(
     () => matchMedia("(prefers-color-scheme: dark)").matches,
   );
-  const [workflow, setWorkflow] = useState<"convert" | "anonymize" | "restore">(
-    "convert",
-  );
+  const [workflow, setWorkflow] = useState<
+    "convert" | "anonymize" | "restore" | "guide"
+  >("convert");
   const dialog = useRef<HTMLDialogElement>(null);
   const settingsButton = useRef<HTMLButtonElement>(null);
   const locale = getInitialLocale(systemLocale, settings.locale);
@@ -77,18 +78,29 @@ export function AppShell() {
         </button>
       </header>
       <div className="workspace">
-        <nav aria-label={t.workflows}>
-          <p className="nav-label">{t.workflows}</p>
-          {(["convert", "anonymize", "restore"] as const).map((item) => (
+        <div className="sidebar">
+          <nav aria-label={t.workflows}>
+            <p className="nav-label">{t.workflows}</p>
+            {(["convert", "anonymize", "restore"] as const).map((item) => (
+              <button
+                key={item}
+                aria-current={workflow === item ? "page" : undefined}
+                onClick={() => setWorkflow(item)}
+              >
+                {t[item]}
+              </button>
+            ))}
+          </nav>
+          <nav aria-label={t.help} className="nav-help">
+            <p className="nav-label">{t.help}</p>
             <button
-              key={item}
-              aria-current={workflow === item ? "page" : undefined}
-              onClick={() => setWorkflow(item)}
+              aria-current={workflow === "guide" ? "page" : undefined}
+              onClick={() => setWorkflow("guide")}
             >
-              {t[item]}
+              {t.guide}
             </button>
-          ))}
-        </nav>
+          </nav>
+        </div>
         <main id="main" tabIndex={-1}>
           <p className="eyebrow">{t.local}</p>
           <h1>{t[workflow]}</h1>
@@ -98,6 +110,7 @@ export function AppShell() {
           )}
           {workflow === "anonymize" && <AnonymizationPage locale={locale} />}
           {workflow === "restore" && <RestorationPage locale={locale} />}
+          {workflow === "guide" && <GuidePage t={t} />}
           <p className="privacy">{t.privacy}</p>
         </main>
       </div>

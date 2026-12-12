@@ -118,9 +118,12 @@ p {
   grid-template-columns: 255px minmax(0, 1fr);
   min-height: calc(100vh - 110px);
 }
-nav {
+.sidebar {
   padding: var(--space-4) var(--space-2);
   border-right: 1px solid var(--border);
+}
+.nav-help {
+  margin-top: var(--space-4);
 }
 .nav-label {
   color: var(--muted);
@@ -175,6 +178,39 @@ h2 {
 .privacy {
   font-size: 0.9rem;
   color: var(--muted);
+}
+.guide {
+  max-width: 46rem;
+}
+.guide section {
+  margin-top: var(--space-5);
+  scroll-margin-top: var(--space-3);
+}
+.guide h3 {
+  font-size: 1.15rem;
+  margin: var(--space-4) 0 var(--space-1);
+}
+.guide li {
+  margin-bottom: var(--space-1);
+}
+.guide-contents {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  margin-top: var(--space-4);
+}
+.guide-contents h2 {
+  font-size: 1.15rem;
+}
+.guide a {
+  color: var(--accent);
+}
+.guide-note {
+  border-left: 4px solid var(--accent);
+  background: var(--surface);
+  padding: var(--space-2) var(--space-3);
+  font-style: italic;
 }
 dialog {
   color: var(--text);
@@ -254,7 +290,7 @@ dialog > .primary {
   .workspace {
     grid-template-columns: 1fr;
   }
-  nav {
+  .sidebar {
     border-right: 0;
     border-bottom: 1px solid var(--border);
     padding: var(--space-2);

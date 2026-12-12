@@ -4,6 +4,15 @@ A locally-running desktop application for converting supported documents to Mark
 anonymizing the personal information they contain. All document processing happens locally without
 sending content to remote services.
 
+## User guide
+
+The app includes a user guide, in English and French: open **User guide** under **Help** in the
+left-hand list. It walks through each tool (conversion, text recognition, anonymization,
+restoration, settings and updates), explains why Markdown uses fewer AI tokens than the original
+files, and why anonymizing documents before giving them to an online AI matters under the GDPR
+(pseudonymization versus anonymization, transfers outside the EU) and for data sovereignty
+(CLOUD Act, FISA section 702). The guide states that it is not legal advice.
+
 ## Supported Formats
 
 The following formats are supported for conversion to Markdown:
