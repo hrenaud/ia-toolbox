@@ -129,6 +129,25 @@ describe("in-app updates", () => {
   // prerelease and never marked latest, so the updater, which reads
   // releases/latest, does not offer it to installed apps. The MSI bundle only
   // accepts a numeric suffix.
+  it("gives each release installers under fixed names linked from the README", () => {
+    const workflow = read(".github/workflows/release.yml");
+    const readme = read("README.md");
+    const names = [
+      "IA-Toolbox-Mac-Apple.dmg",
+      "IA-Toolbox-Mac-Intel.dmg",
+      "IA-Toolbox-Windows.exe",
+      "IA-Toolbox-Linux.AppImage",
+    ];
+
+    for (const name of names) {
+      expect(workflow).toContain(name);
+      expect(readme).toContain(
+        `https://github.com/hrenaud/ia-toolbox/releases/latest/download/${name}`,
+      );
+    }
+    expect(workflow).toContain("gh release upload \"$TAG\" IA-Toolbox-* --clobber");
+  });
+
   it("publishes a suffixed tag as a prerelease that the updater ignores", () => {
     const workflow = read(".github/workflows/release.yml");
 

@@ -135,6 +135,22 @@ jobs:
     needs: bundle
     runs-on: ubuntu-latest
     steps:
+      # Copies under fixed names, so that the README links to
+      # releases/latest/download/<name> never change. The versioned files
+      # stay: the updater reads them.
+      - if: ${{ !contains(inputs.tag || github.ref_name, '-') }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            -p '*_aarch64.dmg' -p '*_x64.dmg' -p '*_x64-setup.exe' -p '*_amd64.AppImage'
+          mv ./*_aarch64.dmg IA-Toolbox-Mac-Apple.dmg
+          mv ./*_x64.dmg IA-Toolbox-Mac-Intel.dmg
+          mv ./*_x64-setup.exe IA-Toolbox-Windows.exe
+          # Linux is best-effort: a missing AppImage must not block the release.
+          mv ./*_amd64.AppImage IA-Toolbox-Linux.AppImage || echo "No Linux AppImage"
+          gh release upload "$TAG" IA-Toolbox-* --clobber --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
       # A prerelease is never marked latest: the updater reads
       # releases/latest, so installed apps are not offered a test build.
       - run: |
