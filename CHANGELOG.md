@@ -1,5 +1,12 @@
 # ia-toolbox
 
+## 0.7.0
+
+### Minor Changes
+
+- f92ab2d: Add a user guide inside the app, in English and French. Open **User guide** under **Help** in the left-hand list to learn how to use each tool, why converting documents to Markdown saves AI tokens, and why anonymizing them before using an online AI matters for the GDPR and data sovereignty.
+- 3ba5ecf: Add a built-in text recognition (OCR) model. In **Settings**, choose **Built-in model (download once)** to download GLM-OCR and its engine (about 1.5 GB) after seeing the size and minimum requirements. Downloads are checked against pinned checksums, can be cancelled and removed, and recognition then runs offline on this computer. The vision server mode is still available.
+
 ## 0.6.1
 
 ### Patch Changes
