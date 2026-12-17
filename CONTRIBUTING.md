@@ -161,6 +161,13 @@ Be honest about these in your pull request rather than implying broader coverage
 
 ## Architecture boundaries
 
+The app has two parts:
+
+- **Frontend:** React + TypeScript + Vite, with Tauri 2 for the native window and OS integration.
+- **Worker:** Python (MarkItDown, Presidio), packaged as a one-file PyInstaller executable and
+  bundled as a Tauri sidecar. The frontend talks to it over JSON lines on stdin/stdout (see
+  [The worker protocol](#the-worker-protocol)).
+
 ### No remote services
 
 Document contents must not leave the machine. This is not a preference; it is the product.

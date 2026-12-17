@@ -1,5 +1,7 @@
 # IA Toolbox
 
+**English** · [Français](README.fr.md)
+
 A locally-running desktop application for converting supported documents to Markdown and for
 anonymizing the personal information they contain. All document processing happens locally without
 sending content to remote services.
@@ -8,12 +10,12 @@ sending content to remote services.
 
 These links always give the latest version:
 
-| Computer | Download |
-| --- | --- |
-| Mac with an Apple chip (M1 or later) | [IA-Toolbox-Mac-Apple.dmg](https://github.com/hrenaud/ia-toolbox/releases/latest/download/IA-Toolbox-Mac-Apple.dmg) |
-| Mac with an Intel chip | [IA-Toolbox-Mac-Intel.dmg](https://github.com/hrenaud/ia-toolbox/releases/latest/download/IA-Toolbox-Mac-Intel.dmg) |
-| Windows | [IA-Toolbox-Windows.exe](https://github.com/hrenaud/ia-toolbox/releases/latest/download/IA-Toolbox-Windows.exe) |
-| Linux | [IA-Toolbox-Linux.AppImage](https://github.com/hrenaud/ia-toolbox/releases/latest/download/IA-Toolbox-Linux.AppImage) |
+| Computer                             | Download                                                                                                              |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Mac with an Apple chip (M1 or later) | [IA-Toolbox-Mac-Apple.dmg](https://github.com/hrenaud/ia-toolbox/releases/latest/download/IA-Toolbox-Mac-Apple.dmg)   |
+| Mac with an Intel chip               | [IA-Toolbox-Mac-Intel.dmg](https://github.com/hrenaud/ia-toolbox/releases/latest/download/IA-Toolbox-Mac-Intel.dmg)   |
+| Windows                              | [IA-Toolbox-Windows.exe](https://github.com/hrenaud/ia-toolbox/releases/latest/download/IA-Toolbox-Windows.exe)       |
+| Linux                                | [IA-Toolbox-Linux.AppImage](https://github.com/hrenaud/ia-toolbox/releases/latest/download/IA-Toolbox-Linux.AppImage) |
 
 To find your Mac's chip, open the Apple menu → **About This Mac**. Once installed, the app updates
 itself from **Settings → Updates**. The
@@ -225,7 +227,7 @@ instead.
 ## Restoring an anonymized copy
 
 Restoring is opt-in. When you anonymize with **labels** (Replace), you can tick **Allow restoring
-later** and choose a password. The app then writes a restore key next to the copy, named after it
+this document later** and choose a password. The app then writes a restore key next to the copy, named after it
 (`report-anonymized.docx.restore`). The key holds the original values, encrypted with your password
 (scrypt + AES-256-GCM); without the password it reveals nothing.
 
@@ -255,69 +257,7 @@ Updates are signed, and the app refuses one whose signature does not match.
 Versions 0.3.0 and earlier cannot update themselves: install the next version once by hand from the
 [Releases page](https://github.com/hrenaud/ia-toolbox/releases).
 
-## Prerequisites
-
-- **macOS or Windows** (Intel or Apple Silicon on macOS)
-- **Node.js 22.21.1 or later** (or 24.0.0+)
-- **pnpm 12.4.2** — install with `npm install -g pnpm`
-- **Rust 1.70 or later** — install from https://rustup.rs/
-- **Python 3.11–3.13** via `uv` — install `uv` from https://docs.astral.sh/uv/getting-started/installation/
-- **Xcode Command Line Tools** on macOS — install with `xcode-select --install`
-- **Visual Studio Build Tools** on Windows (for native module compilation)
-
-## Getting Started
-
-### Install Dependencies
-
-```bash
-pnpm install
-uv sync --project python
-```
-
-### Develop Locally
-
-Start the app with the embedded Python worker:
-
-```bash
-pnpm app:dev
-```
-
-The Tauri window opens without a terminal. Quit with Cmd+Q (macOS) or Alt+F4 (Windows).
-
-### Run Tests
-
-```bash
-pnpm typecheck
-pnpm test -- --run
-pnpm lint
-pnpm format:check
-uv run --project python ruff check python/src python/tests
-uv run --project python pytest -q
-```
-
-### Build for Distribution
-
-Package the application for your platform:
-
-```bash
-pnpm app:build
-```
-
-The generated installer is located at:
-
-- **macOS:** `src-tauri/target/release/bundle/macos/IA Toolbox.app`
-- **Windows:** `src-tauri/target/release/bundle/msi/IA Toolbox*.msi`
-
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow, the full test gate, the
-architecture boundaries to respect, and how CI and releases are configured.
-
-## Architecture
-
-The application uses:
-
-- **Frontend:** React + TypeScript + Vite, with Tauri 2 for native window management and OS integration.
-- **Worker:** Python with MarkItDown for document conversion, packaged as a one-file PyInstaller executable and bundled as a Tauri sidecar.
-- **Communication:** JSON-lines protocol over stdin/stdout; the worker receives requests and emits progress/results.
-- **Isolation:** All output from third-party libraries is redirected to `/dev/null` before conversion imports run, protecting the JSON-lines protocol from native library output.
+Developers will find how to build the app, run the tests, the architecture and how releases are
+made in [CONTRIBUTING.md](CONTRIBUTING.md).
