@@ -249,10 +249,15 @@ written (`-restored` in English, `-restaure` in French); the anonymized document
 
 ## Updates
 
-Open **Settings → Updates** and press **Check for updates**. The app only connects to GitHub when
-you press it; it never checks on its own and keeps working offline. If a new version exists you see
-its number and notes, and choose whether to **Download and install** it, then **Restart now**.
-Updates are signed, and the app refuses one whose signature does not match.
+When it starts, the app checks GitHub for a new version. If there is one, a message at the top of
+the window says so, with a **See the update** button that opens **Settings → Updates**. There you
+see the version number and its notes, and choose whether to **Download and install** it, then
+**Restart now**: nothing is downloaded without you. Offline, the check fails silently and the app
+keeps working.
+
+To check only when you ask, untick **Check for updates when the app starts** in **Settings →
+Updates** and use the **Check for updates** button. Updates are signed, and the app refuses one whose
+signature does not match.
 
 Versions 0.3.0 and earlier cannot update themselves: install the next version once by hand from the
 [Releases page](https://github.com/hrenaud/ia-toolbox/releases).

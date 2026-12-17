@@ -74,6 +74,8 @@ export const en = {
   // Updates
   "updates.title": "Updates",
   "updates.installed": "Installed version: {version}",
+  "updates.atStartup": "Check for updates when the app starts",
+  "updates.see": "See the update",
   "updates.check": "Check for updates",
   "updates.checking": "Checking for updates…",
   "updates.upToDate": "You have the latest version.",
@@ -378,7 +380,7 @@ export const en = {
     "When you allowed restoring, a .restore key is written next to the anonymized copy. It is encrypted with your password. With both, you can put the original information back, for example in the answer an AI wrote from the anonymized copy.\n\n1. Open “Restore anonymized documents”.\n2. Select the documents and their .restore keys.\n3. Enter the password, choose the output folder, then click “Restore”.\n\n- Share the anonymized copy, never its key: the key and the password give the information back.\n- The password cannot be recovered. Without it, the key is useless.\n- Only labels such as [PERSON 1] can be restored. Characters such as ●●●●● cannot.",
   "guide.settings.title": "Settings and updates",
   "guide.settings.body":
-    "Open Settings at the top right.\n\n- Language: System, English or French. System follows your computer.\n- Appearance: System, Light or Dark.\n- Text recognition: see “Read images and scans (OCR)”.\n- Updates: click “Check for updates”. The app only connects to the internet when you ask it to. Updates are signed, and you choose when to install them.",
+    "Open Settings at the top right.\n\n- Language: System, English or French. System follows your computer.\n- Appearance: System, Light or Dark.\n- Text recognition: see “Read images and scans (OCR)”.\n- Updates: when it starts, the app checks whether a new version exists and tells you at the top of the window. It downloads nothing on its own: you choose when to install. Untick “Check for updates when the app starts” to check only with the “Check for updates” button. Updates are signed.",
   "guide.whyMarkdown.title": "Why convert to Markdown",
   "guide.whyMarkdown.body":
     "An AI does not read a file the way you see it. It reads text cut into small pieces called tokens. Each token counts: against the size limit of the conversation, against your quota or bill, and against the energy used.\n\n- A Word, PDF or PowerPoint file holds much more than its text: layout, styles, fonts and hidden data. Sent as is, this adds noise, or the AI tool converts it itself, with no control over the result.\n- Markdown keeps only the text and its structure (titles, lists, tables), written with a few characters such as # or -. The creators of MarkItDown, the converter used here, note that mainstream AI models “natively speak Markdown” and that its conventions are “highly token-efficient”.\n- Fewer tokens leaves more room for your questions and for longer documents, and costs less.\n- You can open the Markdown file and check exactly what the AI will receive. It is also the right moment to anonymize it.",

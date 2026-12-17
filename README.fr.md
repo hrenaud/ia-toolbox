@@ -272,11 +272,16 @@ document anonymisé n'est jamais modifié.
 
 ## Mises à jour
 
-Ouvrez **Paramètres → Mises à jour** et cliquez sur **Rechercher une mise à jour**. L'application ne
-se connecte à GitHub que lorsque vous cliquez ; elle ne vérifie jamais d'elle-même et continue de
-fonctionner hors ligne. Si une nouvelle version existe, vous voyez son numéro et ses notes, puis vous
-choisissez de cliquer sur **Télécharger et installer**, puis sur **Redémarrer maintenant**. Les mises
-à jour sont signées, et l'application refuse celle dont la signature ne correspond pas.
+Au démarrage, l'application vérifie sur GitHub si une nouvelle version existe. Si c'est le cas, un
+message en haut de la fenêtre le signale, avec un bouton **Voir la mise à jour** qui ouvre
+**Paramètres → Mises à jour**. Vous y voyez le numéro de la version et ses notes, puis vous
+choisissez de cliquer sur **Télécharger et installer**, puis sur **Redémarrer maintenant** : rien
+n'est téléchargé sans vous. Hors ligne, la vérification échoue sans message et l'application
+continue de fonctionner.
+
+Pour ne vérifier que lorsque vous le demandez, décochez **Rechercher une mise à jour au démarrage**
+dans **Paramètres → Mises à jour** et utilisez le bouton **Rechercher une mise à jour**. Les mises à
+jour sont signées, et l'application refuse celle dont la signature ne correspond pas.
 
 Les versions 0.3.0 et antérieures ne peuvent pas se mettre à jour seules : installez une fois la
 version suivante à la main depuis la [page des versions](https://github.com/hrenaud/ia-toolbox/releases).

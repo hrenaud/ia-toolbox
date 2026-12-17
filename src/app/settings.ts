@@ -15,6 +15,8 @@ export interface Settings {
   theme: ThemePreference;
   /** Null while OCR is off. */
   ocr: OcrSettings | null;
+  /** Look for a new version when the app starts. On unless turned off. */
+  checkUpdates: boolean;
 }
 function loadOcr(): OcrSettings | null {
   try {
@@ -39,6 +41,7 @@ export function loadSettings(): Settings {
     locale: locale === "en" || locale === "fr" ? locale : null,
     theme: theme === "light" || theme === "dark" ? theme : "system",
     ocr: loadOcr(),
+    checkUpdates: localStorage.getItem("ia-toolbox.checkUpdates") !== "false",
   };
 }
 export function saveSettings(settings: Settings): void {
@@ -48,4 +51,6 @@ export function saveSettings(settings: Settings): void {
   else localStorage.setItem("ia-toolbox.theme", settings.theme);
   if (settings.ocr === null) localStorage.removeItem("ia-toolbox.ocr");
   else localStorage.setItem("ia-toolbox.ocr", JSON.stringify(settings.ocr));
+  if (settings.checkUpdates) localStorage.removeItem("ia-toolbox.checkUpdates");
+  else localStorage.setItem("ia-toolbox.checkUpdates", "false");
 }
