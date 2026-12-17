@@ -227,7 +227,7 @@ instead.
 ## Restoring an anonymized copy
 
 Restoring is opt-in. When you anonymize with **labels** (Replace), you can tick **Allow restoring
-later** and choose a password. The app then writes a restore key next to the copy, named after it
+this document later** and choose a password. The app then writes a restore key next to the copy, named after it
 (`report-anonymized.docx.restore`). The key holds the original values, encrypted with your password
 (scrypt + AES-256-GCM); without the password it reveals nothing.
 
