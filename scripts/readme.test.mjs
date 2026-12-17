@@ -12,18 +12,31 @@ import { describe, expect, it } from "vitest";
 const read = (path) => readFileSync(join(process.cwd(), path), "utf8");
 
 describe("README audience", () => {
-  it("keeps developer setup out of the README and points to CONTRIBUTING", () => {
-    const readme = read("README.md");
-    for (const devOnly of [
-      "## Prerequisites",
-      "## Getting Started",
-      "pnpm ",
-      "uv sync",
-      "```bash",
-    ]) {
-      expect(readme).not.toContain(devOnly);
-    }
-    expect(readme).toContain("(CONTRIBUTING.md)");
+  it.each(["README.md", "README.fr.md"])(
+    "keeps developer setup out of %s and points to CONTRIBUTING",
+    (file) => {
+      const readme = read(file);
+      for (const devOnly of [
+        "## Prerequisites",
+        "## Getting Started",
+        "pnpm ",
+        "uv sync",
+        "```bash",
+      ]) {
+        expect(readme).not.toContain(devOnly);
+      }
+      expect(readme).toContain("(CONTRIBUTING.md)");
+    },
+  );
+
+  it("offers the README in French and English, each linking to the other", () => {
+    const en = read("README.md");
+    const fr = read("README.fr.md");
+    expect(en).toContain("(README.fr.md)");
+    expect(fr).toContain("(README.md)");
+    const downloads = (text) =>
+      text.match(/releases\/latest\/download\/[\w.-]+/g);
+    expect(downloads(fr)).toEqual(downloads(en));
   });
 
   it("keeps the developer setup and architecture overview in CONTRIBUTING", () => {

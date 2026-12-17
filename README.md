@@ -1,5 +1,7 @@
 # IA Toolbox
 
+**English** · [Français](README.fr.md)
+
 A locally-running desktop application for converting supported documents to Markdown and for
 anonymizing the personal information they contain. All document processing happens locally without
 sending content to remote services.
