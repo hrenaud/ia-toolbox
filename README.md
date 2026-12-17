@@ -4,6 +4,22 @@ A locally-running desktop application for converting supported documents to Mark
 anonymizing the personal information they contain. All document processing happens locally without
 sending content to remote services.
 
+## Download
+
+These links always give the latest version:
+
+| Computer | Download |
+| --- | --- |
+| Mac with an Apple chip (M1 or later) | [IA-Toolbox-Mac-Apple.dmg](https://github.com/hrenaud/ia-toolbox/releases/latest/download/IA-Toolbox-Mac-Apple.dmg) |
+| Mac with an Intel chip | [IA-Toolbox-Mac-Intel.dmg](https://github.com/hrenaud/ia-toolbox/releases/latest/download/IA-Toolbox-Mac-Intel.dmg) |
+| Windows | [IA-Toolbox-Windows.exe](https://github.com/hrenaud/ia-toolbox/releases/latest/download/IA-Toolbox-Windows.exe) |
+| Linux | [IA-Toolbox-Linux.AppImage](https://github.com/hrenaud/ia-toolbox/releases/latest/download/IA-Toolbox-Linux.AppImage) |
+
+To find your Mac's chip, open the Apple menu → **About This Mac**. Once installed, the app updates
+itself from **Settings → Updates**. The
+[Releases page](https://github.com/hrenaud/ia-toolbox/releases) also holds the files the updater
+uses, the MSI installer for Windows, and the DEB and RPM packages for Linux.
+
 ## User guide
 
 The app includes a user guide, in English and French: open **User guide** under **Help** in the

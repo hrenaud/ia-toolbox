@@ -491,6 +491,12 @@ platform — see the platform note at the top of this guide — and nobody tests
 `continue-on-error`, so its bundle is attached when it builds and ignored when it does not; a broken
 Linux job never withholds the macOS and Windows installers.
 
+The publish job also uploads copies of the main installers under fixed names
+(`IA-Toolbox-Mac-Apple.dmg`, `IA-Toolbox-Mac-Intel.dmg`, `IA-Toolbox-Windows.exe`,
+`IA-Toolbox-Linux.AppImage`). The README's **Download** links point to
+`releases/latest/download/<name>`, so they always give the latest version. The versioned files stay,
+because the updater reads them. Prereleases get no copies.
+
 ### Action pinning
 
 Third-party actions are pinned to a full commit SHA with the version in a trailing comment. A
