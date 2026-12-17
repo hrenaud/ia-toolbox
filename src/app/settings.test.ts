@@ -44,8 +44,14 @@ describe("local settings", () => {
       locale: null,
       theme: "system",
       ocr: null,
+      checkUpdates: true,
     });
-    saveSettings({ locale: null, theme: "system", ocr: null });
+    saveSettings({
+      locale: null,
+      theme: "system",
+      ocr: null,
+      checkUpdates: true,
+    });
     expect(localStorage.length).toBe(0);
   });
   it("persists explicit choices and removes them when returning to System", () => {
@@ -54,13 +60,28 @@ describe("local settings", () => {
       model: "llava",
       apiKey: "secret-key",
     };
-    saveSettings({ locale: "fr", theme: "dark", ocr });
-    expect(loadSettings()).toEqual({ locale: "fr", theme: "dark", ocr });
-    saveSettings({ locale: null, theme: "system", ocr: null });
+    saveSettings({ locale: "fr", theme: "dark", ocr, checkUpdates: false });
+    expect(loadSettings()).toEqual({
+      locale: "fr",
+      theme: "dark",
+      ocr,
+      checkUpdates: false,
+    });
+    saveSettings({
+      locale: null,
+      theme: "system",
+      ocr: null,
+      checkUpdates: true,
+    });
     expect(localStorage.length).toBe(0);
   });
   it("remembers the built-in OCR engine", () => {
-    saveSettings({ locale: null, theme: "system", ocr: { embedded: true } });
+    saveSettings({
+      locale: null,
+      theme: "system",
+      ocr: { embedded: true },
+      checkUpdates: true,
+    });
     expect(loadSettings().ocr).toEqual({ embedded: true });
     localStorage.setItem("ia-toolbox.ocr", '{"embedded":"yes"}');
     expect(loadSettings().ocr).toBeNull();
@@ -73,6 +94,7 @@ describe("local settings", () => {
       locale: null,
       theme: "system",
       ocr: null,
+      checkUpdates: true,
     });
     localStorage.setItem("ia-toolbox.ocr", '{"serverUrl":1}');
     expect(loadSettings().ocr).toBeNull();

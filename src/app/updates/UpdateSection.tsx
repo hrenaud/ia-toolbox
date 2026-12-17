@@ -14,10 +14,26 @@ type State =
   | { step: "checkFailed" }
   | { step: "installFailed" };
 
-// Nothing here runs on its own: the network is only reached when the user
-// presses a button, so the app stays silent offline.
-export function UpdateSection({ t }: { t: typeof en }) {
-  const [state, setState] = useState<State>({ step: "idle" });
+// The section never checks on its own: the app shell checks once at startup
+// (unless turned off) and passes what it found. Downloading always waits for
+// the user.
+export function UpdateSection({
+  t,
+  found,
+  checkAtStartup,
+  onCheckAtStartupChange,
+}: {
+  t: typeof en;
+  found?: Update | null;
+  checkAtStartup?: boolean;
+  onCheckAtStartupChange?: (value: boolean) => void;
+}) {
+  const [current, setState] = useState<State>({ step: "idle" });
+  // An update found at startup stands in for a check the user did not run.
+  const state: State =
+    current.step === "idle" && found
+      ? { step: "available", update: found }
+      : current;
 
   async function checkForUpdate() {
     setState({ step: "checking" });
@@ -91,6 +107,16 @@ export function UpdateSection({ t }: { t: typeof en }) {
         >
           {t["updates.check"]}
         </button>
+      )}
+      {onCheckAtStartupChange && (
+        <label className="settings-check">
+          <input
+            type="checkbox"
+            checked={checkAtStartup}
+            onChange={(event) => onCheckAtStartupChange(event.target.checked)}
+          />
+          <span>{t["updates.atStartup"]}</span>
+        </label>
       )}
     </section>
   );

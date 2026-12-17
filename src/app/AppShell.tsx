@@ -9,6 +9,7 @@ import { getTheme, type ThemePreference } from "./theme";
 import { UpdateSection } from "./updates/UpdateSection";
 import { OcrSection } from "./ocr/OcrSection";
 import { stopClient } from "./worker/sharedClient";
+import { check, type Update } from "@tauri-apps/plugin-updater";
 
 export function AppShell() {
   const [settings, setSettings] = useState(loadSettings);
@@ -19,6 +20,7 @@ export function AppShell() {
   const [workflow, setWorkflow] = useState<
     "convert" | "anonymize" | "restore" | "guide"
   >("convert");
+  const [update, setUpdate] = useState<Update | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const settingsButton = useRef<HTMLButtonElement>(null);
   const locale = getInitialLocale(systemLocale, settings.locale);
@@ -40,6 +42,17 @@ export function AppShell() {
       window.removeEventListener("focus", updateTheme);
     };
   }, []);
+
+  // One check per launch, read from the settings saved at startup. A failure
+  // (offline, GitHub down) is not the user's problem: the manual button in
+  // Settings explains it if they ask.
+  const [checkAtLaunch] = useState(settings.checkUpdates);
+  useEffect(() => {
+    if (!checkAtLaunch) return;
+    check()
+      .then(setUpdate)
+      .catch(() => {});
+  }, [checkAtLaunch]);
 
   // The worker belongs to the app, not to a page: both workflows talk to the
   // same process, so switching between them must not stop it.
@@ -77,6 +90,17 @@ export function AppShell() {
           {t.settings}
         </button>
       </header>
+      {/* Always in the page, so screen readers announce what appears in it. */}
+      <div className="update-notice" role="status">
+        {update && (
+          <>
+            <p>{t["updates.available"].replace("{version}", update.version)}</p>
+            <button onClick={() => dialog.current?.showModal()}>
+              {t["updates.see"]}
+            </button>
+          </>
+        )}
+      </div>
       <div className="workspace">
         <div className="sidebar">
           <nav aria-label={t.workflows}>
@@ -173,7 +197,14 @@ export function AppShell() {
           ocr={settings.ocr}
           onChange={(ocr) => changeSettings({ ...settings, ocr })}
         />
-        <UpdateSection t={t} />
+        <UpdateSection
+          t={t}
+          found={update}
+          checkAtStartup={settings.checkUpdates}
+          onCheckAtStartupChange={(checkUpdates) =>
+            changeSettings({ ...settings, checkUpdates })
+          }
+        />
         <button className="primary" onClick={() => dialog.current?.close()}>
           {t.close}
         </button>

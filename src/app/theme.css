@@ -254,6 +254,26 @@ dialog h2 {
   padding-top: var(--space-3);
   border-top: 1px solid var(--border);
 }
+.settings-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.update-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.update-notice:empty {
+  display: none;
+}
+.update-notice p {
+  margin: 0;
+  font-weight: 600;
+}
 .settings-updates h3 {
   margin: 0;
   font-size: 1.1rem;

@@ -24,11 +24,23 @@ function availableUpdate(
   } as unknown as Awaited<ReturnType<typeof check>>;
 }
 
-it("shows the installed version and stays offline until the user asks", () => {
+it("shows the installed version and does not check on its own", () => {
   render(<UpdateSection t={en} />);
   expect(screen.getByText(`Installed version: ${version}`)).toBeVisible();
-  // Checking contacts GitHub. Opening the settings must never do it silently.
+  // The startup check belongs to the app shell, which honours the setting.
   expect(check).not.toHaveBeenCalled();
+});
+
+it("shows an update found at startup, ready to install", () => {
+  const update = availableUpdate(() => Promise.resolve());
+  render(<UpdateSection t={en} found={update} />);
+  expect(screen.getByRole("status")).toHaveTextContent(
+    "Version 9.9.9 is available.",
+  );
+  expect(
+    screen.getByRole("button", { name: "Download and install" }),
+  ).toBeVisible();
+  expect(update!.downloadAndInstall).not.toHaveBeenCalled();
 });
 
 it("reports when the app is already up to date", async () => {

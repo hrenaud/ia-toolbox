@@ -565,9 +565,11 @@ libraries live inside the bundle and are signed with it.
 ### In-app updates
 
 The app updates itself from GitHub Releases with `tauri-plugin-updater`. Settings → Updates shows
-the installed version and a **Check for updates** button. Nothing is checked automatically: the app
-only goes online when the user presses that button, then again for **Download and install**, and the
-new version applies on **Restart now**. Local processing is never blocked by a failed check.
+the installed version and a **Check for updates** button. `AppShell` also checks once at launch,
+unless the user unticks **Check for updates when the app starts** (`ia-toolbox.checkUpdates`); a
+found version shows a notice at the top of the window. That startup check fails silently, so offline
+use shows nothing. Downloading never starts on its own: it waits for **Download and install**, and
+the new version applies on **Restart now**. Local processing is never blocked by a failed check.
 
 - `src-tauri/tauri.conf.json` → `plugins.updater` holds the **public** key and the endpoint
   `https://github.com/hrenaud/ia-toolbox/releases/latest/download/latest.json`. That URL only follows
