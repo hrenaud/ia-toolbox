@@ -1,5 +1,15 @@
 # ia-toolbox
 
+## 0.8.0
+
+### Minor Changes
+
+- ab523bb: The app now checks for a new version when it starts and says so at the top of the window. Downloading and installing still wait for you, and the startup check can be turned off in Settings → Updates.
+
+### Patch Changes
+
+- 2f9aef4: The README now only addresses people who use the app, and exists in French (README.fr.md); the developer setup lives in CONTRIBUTING.md.
+
 ## 0.7.0
 
 ### Minor Changes
