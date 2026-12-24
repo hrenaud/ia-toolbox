@@ -262,9 +262,16 @@ document anonymisé n'est jamais modifié.
 - **Seules les étiquettes peuvent être annulées.** Les valeurs masquées, effacées, hachées ou
   chiffrées ne sont pas restaurées.
 - **Seules les copies faites par cette application peuvent être restaurées.** La copie peut avoir
-  été modifiée, déplacée ou renommée : elle est restaurée tant que chaque étiquette qu'elle contient
-  appartient à la clé. Les étiquettes supprimées pendant la modification sont listées après la
-  restauration.
+  été modifiée, déplacée, renommée ou réécrite par une IA, même dans un autre format (une copie
+  `.docx` et une réponse `.md` partagent la clé) : elle est restaurée tant qu'elle contient au moins
+  une étiquette de la clé. Les étiquettes supprimées pendant la modification, et celles que la clé
+  ne connaît pas (une IA peut en inventer), sont listées après la restauration ; les étiquettes
+  inconnues restent telles quelles.
+- **Les étiquettes résistent à la reformulation d'une IA.** Une étiquette dont la casse ou la langue
+  a changé (`[Personne 1]` ou `[PERSON 1]` pour `[PERSONNE 1]`) est quand même restaurée. Une
+  étiquette sans ses crochets ne l'est pas. Quand vous envoyez la copie à une IA, ajoutez à votre
+  demande : _« Conserve exactement les étiquettes entre crochets comme [PERSONNE 1], sans les
+  traduire ni les modifier. »_
 - **C'est la première forme d'une valeur qui revient.** Si « Marie Lefebvre » et « MARIE LEFEBVRE »
   ont toutes deux été remplacées par `[PERSONNE 1]`, les deux redeviennent « Marie Lefebvre ».
 - Les étiquettes placées là où le format ne réécrit pas, comme les formules de tableur, restent

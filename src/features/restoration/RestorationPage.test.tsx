@@ -141,6 +141,7 @@ describe("restoring", () => {
           outputPath: "/out/a-anonymise-restaure.docx",
           restored: 3,
           missing: ["[LIEU 1]"],
+          unknown: ["[PERSONNE 3]"],
           notes: [],
         });
         onUpdate({
@@ -167,6 +168,11 @@ describe("restoring", () => {
     ).toBeVisible();
     expect(
       screen.getByText(fr["restoration.missing"].replace("{list}", "[LIEU 1]")),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        fr["restoration.unknown"].replace("{list}", "[PERSONNE 3]"),
+      ),
     ).toBeVisible();
     expect(
       screen.getByText(fr["restoration.failure.restore_key_locked"]),

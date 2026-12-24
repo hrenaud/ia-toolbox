@@ -72,11 +72,14 @@ class Restored:
         restored: How many placeholder occurrences were given their value back.
         missing: Placeholders of the key the document no longer contains —
             deleted while it was edited. Labels only, never values.
+        unknown: Placeholders in the document the key does not hold, such as
+            one a language model invented. Left as they are.
     """
 
     output_path: Path
     restored: int
     missing: tuple[str, ...]
+    unknown: tuple[str, ...]
     notes: tuple[str, ...]
 
 
@@ -199,9 +202,11 @@ def restore_file(
     """
     Write a copy of an anonymized document with its placeholders' values back.
 
-    The document may have been edited or renamed since it was anonymized. It
-    is accepted only when it holds at least one placeholder and every
-    placeholder in it belongs to the key: that is what stops a key being used
+    The document may have been edited, renamed or rewritten by a language
+    model since it was anonymized. A placeholder is recognised whatever its
+    case or language (``[Person 1]`` for ``[PERSONNE 1]``); one the key does
+    not hold is left and reported. The document is refused only when none of
+    its placeholders belongs to the key: that is what stops a key being used
     on another document.
 
     Arguments:
@@ -226,25 +231,33 @@ def restore_file(
     extraction = adapter.extract(input_path)
 
     pattern = _placeholder_pattern(placeholders)
-    found = {
+    forms = _placeholder_forms(placeholders)
+    tokens = [
         match.group(0)
         for unit in extraction.units
         for match in pattern.finditer(unit.text)
-    }
-    if not found:
+    ]
+    if not tokens:
         raise AdapterError(
             "not_anonymized", "This document holds no placeholder to restore."
         )
-    if not found <= placeholders.keys():
+    found = {forms[token.casefold()] for token in tokens if token.casefold() in forms}
+    if not found:
         raise AdapterError(
             "restore_key_mismatch", "This document was not anonymized with this key."
         )
 
     edits = [
-        Edit(unit.id, match.start(), match.end(), placeholders[match.group(0)])
+        Edit(
+            unit.id,
+            match.start(),
+            match.end(),
+            placeholders[forms[match.group(0).casefold()]],
+        )
         for unit in extraction.units
         if unit.rewritable
         for match in pattern.finditer(unit.text)
+        if match.group(0).casefold() in forms
     ]
     notes = extraction.notes
     if any(
@@ -260,6 +273,7 @@ def restore_file(
         output_path,
         restored=len(edits),
         missing=tuple(name for name in placeholders if name not in found),
+        unknown=tuple(dict.fromkeys(t for t in tokens if t.casefold() not in forms)),
         notes=notes,
     )
 
@@ -276,7 +290,22 @@ def _placeholder_pattern(placeholders: dict[str, str]) -> re.Pattern:
         name[1:].rsplit(" ", 1)[0] for name in placeholders if name.startswith("[")
     }
     alternatives = "|".join(re.escape(label) for label in sorted(labels, key=len)[::-1])
-    return re.compile(rf"\[(?:{alternatives}) \d+\]")
+    return re.compile(rf"\[(?:{alternatives}) \d+\]", re.IGNORECASE)
+
+
+def _placeholder_forms(placeholders: dict[str, str]) -> dict[str, str]:
+    """
+    Map every form a placeholder may take once a model has rewritten the
+    document — any case, either language — to the key's own placeholder.
+    """
+    from document_worker.anonymization.operators import translations
+
+    forms = {}
+    for name in placeholders:
+        label, _, number = name[1:-1].rpartition(" ")
+        for other in translations(label):
+            forms[f"[{other} {number}]".casefold()] = name
+    return forms
 
 
 def _write(adapter, input_path: Path, edits: list[Edit], output_path: Path) -> None:

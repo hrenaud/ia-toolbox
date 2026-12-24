@@ -114,9 +114,10 @@ export type WorkerResult =
       notes?: string[];
       /** Anonymization with a password: where the restore key went. */
       key_path?: string;
-      /** Restoration: placeholders put back, and those no longer found. */
+      /** Restoration: placeholders put back, those no longer found, and those the key does not hold. */
       restored?: number;
       missing?: string[];
+      unknown?: string[];
     }
   | {
       id: string;
@@ -170,7 +171,8 @@ function isWrittenFile(value: Record<string, unknown>): boolean {
     (value.notes === undefined || isCodeList(value.notes)) &&
     (value.key_path === undefined || typeof value.key_path === "string") &&
     (value.restored === undefined || isOffset(value.restored)) &&
-    (value.missing === undefined || isCodeList(value.missing))
+    (value.missing === undefined || isCodeList(value.missing)) &&
+    (value.unknown === undefined || isCodeList(value.unknown))
   );
 }
 
