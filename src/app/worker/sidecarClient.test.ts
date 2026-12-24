@@ -464,14 +464,20 @@ it("restores a document with its key and reports what came back", async () => {
     output_path: "/out/a-anonymise-restaure.txt",
     restored: 2,
     missing: ["[LIEU 1]"],
+    unknown: ["[PERSONNE 3]"],
     notes: [],
   });
-  expect(await run).toMatchObject({ restored: 2, missing: ["[LIEU 1]"] });
+  expect(await run).toMatchObject({
+    restored: 2,
+    missing: ["[LIEU 1]"],
+    unknown: ["[PERSONNE 3]"],
+  });
 });
 
 it.each([
   { output_path: "/out/a.txt", restored: "2", missing: [], notes: [] },
   { output_path: "/out/a.txt", restored: 2, missing: [3], notes: [] },
+  { output_path: "/out/a.txt", restored: 2, unknown: [3], notes: [] },
   { output_path: "/out/a.txt", key_path: 4, notes: [] },
 ])("validates a restoration payload: %j", async (reply) => {
   const client = await SidecarClient.start();

@@ -2,9 +2,11 @@
 Undoing an anonymization: the restore key and the restored copy.
 
 Restoring is opt-in at anonymization time and only works with the key the app
-wrote and its password. A document is restored only when every placeholder in
-it belongs to the key — that single rule is what stops a key being used on the
-wrong document — and it may have been edited, moved or renamed meanwhile.
+wrote and its password. The document may have been rewritten by a language
+model meanwhile: a placeholder is recognised whatever its case or language, one
+the key does not hold is left and reported, and only a document holding none of
+the key's placeholders is refused — that is what stops a key being used on the
+wrong document.
 """
 
 import zipfile
@@ -157,6 +159,51 @@ class TestRestore:
 
         assert restored.missing == ("[LIEU 1]",)
 
+    def test_a_placeholder_the_key_does_not_hold_is_left_and_reported(self, tmp_path):
+        """A model may invent one: the rest of the answer is still restored."""
+        key = key_for(tmp_path, {"[PERSONNE 1]": "Jean"})
+        path = source(tmp_path, "a.txt", "[PERSONNE 1] et [PERSONNE 3]")
+
+        restored = pipeline.restore_file(path, key, tmp_path, PASSWORD)
+
+        assert restored.output_path.read_text(encoding="utf-8") == (
+            "Jean et [PERSONNE 3]"
+        )
+        assert restored.unknown == ("[PERSONNE 3]",)
+
+    def test_a_translated_placeholder_is_restored(self, tmp_path):
+        key = key_for(tmp_path, {"[PERSONNE 1]": "Jean", "[LIEU 1]": "Caen"})
+        path = source(tmp_path, "a.txt", "[PERSON 1] lives in [LOCATION 1].")
+
+        restored = pipeline.restore_file(path, key, tmp_path, PASSWORD)
+
+        assert restored.output_path.read_text(encoding="utf-8") == (
+            "Jean lives in Caen."
+        )
+        assert restored.missing == ()
+        assert restored.unknown == ()
+
+    def test_the_case_of_a_placeholder_does_not_matter(self, tmp_path):
+        key = key_for(tmp_path, {"[TÉLÉPHONE 1]": "01 23 45 67 89"})
+        path = source(tmp_path, "a.txt", "Appeler le [téléphone 1] ou [Téléphone 1].")
+
+        restored = pipeline.restore_file(path, key, tmp_path, PASSWORD)
+
+        assert restored.output_path.read_text(encoding="utf-8") == (
+            "Appeler le 01 23 45 67 89 ou 01 23 45 67 89."
+        )
+
+    def test_a_placeholder_without_brackets_is_left(self, tmp_path):
+        """Plain words such as « personne 1 » must never be replaced."""
+        key = key_for(tmp_path, {"[PERSONNE 1]": "Jean"})
+        path = source(tmp_path, "a.txt", "personne 1 et [PERSONNE 1]")
+
+        restored = pipeline.restore_file(path, key, tmp_path, PASSWORD)
+
+        assert restored.output_path.read_text(encoding="utf-8") == (
+            "personne 1 et Jean"
+        )
+
     def test_a_placeholder_split_across_word_runs_is_restored(self, tmp_path):
         key = key_for(tmp_path, {"[PERSONNE 1]": "Jean Dupont"})
         document = (
@@ -220,11 +267,11 @@ class TestWhatIsRefused:
 
         assert error.value.code == "not_anonymized"
 
-    @pytest.mark.parametrize("token", ["[PERSONNE 2]", "[PERSON 1]", "[LIEU 1]"])
-    def test_a_placeholder_this_key_does_not_hold(self, tmp_path, token):
+    @pytest.mark.parametrize("token", ["[PERSONNE 2]", "[PERSON 2]", "[LIEU 1]"])
+    def test_none_of_the_placeholders_belong_to_the_key(self, tmp_path, token):
         """The document was anonymized with another key."""
         key = key_for(tmp_path, {"[PERSONNE 1]": "Jean"})
-        path = source(tmp_path, "a.txt", f"[PERSONNE 1] et {token}")
+        path = source(tmp_path, "a.txt", f"Voir {token} et {token}")
 
         with pytest.raises(AdapterError) as error:
             pipeline.restore_file(path, key, tmp_path, PASSWORD)

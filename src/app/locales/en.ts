@@ -322,6 +322,8 @@ export const en = {
   "restoration.restoredCount": "{count} placeholders replaced",
   "restoration.missing":
     "Not found in the document (maybe deleted while editing): {list}",
+  "restoration.unknown":
+    "Left as they are, the key does not know them (maybe added by an AI): {list}",
   "restoration.errorPrefix": "Error:",
   "restoration.unknownError": "Something went wrong. Try again.",
   "restoration.fileSelectError": "The files could not be selected. Try again.",
@@ -345,7 +347,7 @@ export const en = {
   "restoration.failure.not_anonymized":
     "This document contains no placeholders to restore. Only copies anonymized with labels by this application can be restored.",
   "restoration.failure.restore_key_mismatch":
-    "This document does not match the restore key: it contains placeholders the key does not know. Choose the key written with this copy.",
+    "This document does not match the restore key: none of its placeholders belong to it. Choose the key written with this copy.",
   "restoration.failure.invalid_output_directory":
     "The output folder is no longer available. Select another folder.",
   "restoration.failure.write_failed":
@@ -377,7 +379,7 @@ export const en = {
     "Finds personal information (names, email addresses, phone numbers, bank details, social security numbers…) and creates a copy where it is replaced. Supported formats: Word (.docx), Excel (.xlsx), PowerPoint (.pptx), text, Markdown, CSV and TSV, JSON, XML and HTML. For a PDF, convert it to Markdown first, then anonymize the Markdown file.\n\n1. Select the files and the output folder.\n2. Click “Find personal information”.\n3. Review what was found. Nothing is ticked at first: tick what must be replaced. If the document language is wrong, correct it. If a type is wrong (a place read as a name), change it in its menu.\n4. Choose how to replace: a label such as [PERSON 1] (recommended: the text stays readable) or characters such as ●●●●●.\n5. If you will need the original information back later, tick “Allow restoring this document later” and choose a password.\n6. Click “Create the anonymized copy”.\n\n- The copy is named like the original with -anonymized at the end. Your file is never modified.\n- Detection is automatic and can miss things or make mistakes: always read the list. The “Less likely” group holds single words that are often ordinary words.\n- Lines marked “Shown only” cannot be rewritten (tracked changes, document properties…). Remove them in the original application if needed.",
   "guide.restore.title": "Restore an anonymized document",
   "guide.restore.body":
-    "When you allowed restoring, a .restore key is written next to the anonymized copy. It is encrypted with your password. With both, you can put the original information back, for example in the answer an AI wrote from the anonymized copy.\n\n1. Open “Restore anonymized documents”.\n2. Select the documents and their .restore keys.\n3. Enter the password, choose the output folder, then click “Restore”.\n\n- Share the anonymized copy, never its key: the key and the password give the information back.\n- The password cannot be recovered. Without it, the key is useless.\n- Only labels such as [PERSON 1] can be restored. Characters such as ●●●●● cannot.",
+    "When you allowed restoring, a .restore key is written next to the anonymized copy. It is encrypted with your password. With both, you can put the original information back, for example in the answer an AI wrote from the anonymized copy.\n\n1. Open “Restore anonymized documents”.\n2. Select the documents and their .restore keys.\n3. Enter the password, choose the output folder, then click “Restore”.\n\n- Share the anonymized copy, never its key: the key and the password give the information back.\n- The password cannot be recovered. Without it, the key is useless.\n- Only labels such as [PERSON 1] can be restored. Characters such as ●●●●● cannot.\n- When you send the copy to an AI, add to your request: “Keep the labels in square brackets, such as [PERSON 1], exactly as they are: do not translate or change them.”\n- A label whose case or language the AI changed, such as [Personne 1], is still restored. A label the key does not know is left as it is and listed after the restore.",
   "guide.settings.title": "Settings and updates",
   "guide.settings.body":
     "Open Settings at the top right.\n\n- Language: System, English or French. System follows your computer.\n- Appearance: System, Light or Dark.\n- Text recognition: see “Read images and scans (OCR)”.\n- Updates: when it starts, the app checks whether a new version exists and tells you at the top of the window. It downloads nothing on its own: you choose when to install. Untick “Check for updates when the app starts” to check only with the “Check for updates” button. Updates are signed.",

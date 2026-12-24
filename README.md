@@ -239,9 +239,15 @@ written (`-restored` in English, `-restaure` in French); the anonymized document
   personal data back.
 - **There is no password recovery.** A lost password means the copy can no longer be restored.
 - **Only labels can be undone.** Masked, redacted, hashed or encrypted values are not restored.
-- **Only copies made by this app can be restored.** The copy may have been edited, moved or
-  renamed: it is restored as long as every label it contains belongs to the key. Labels deleted
-  while editing are listed after the restore.
+- **Only copies made by this app can be restored.** The copy may have been edited, moved, renamed
+  or rewritten by an AI, even in another format (a `.docx` copy and a `.md` answer share the key):
+  it is restored as long as it holds at least one label of the key. Labels deleted while editing,
+  and labels the key does not know (an AI may invent one), are listed after the restore; unknown
+  labels are left as they are.
+- **Labels survive an AI's rewording.** A label whose case or language changed (`[Person 1]` or
+  `[PERSON 1]` for `[PERSONNE 1]`) is still restored. A label without its square brackets is not.
+  When you send the copy to an AI, add to your request: _"Keep the labels in square brackets, such
+  as [PERSON 1], exactly as they are: do not translate or change them."_
 - **The first form of a value comes back.** If "Marie Lefebvre" and "MARIE LEFEBVRE" were both
   replaced by `[PERSON 1]`, both become "Marie Lefebvre".
 - Labels in places the format does not rewrite, such as spreadsheet formulas, are left as they are

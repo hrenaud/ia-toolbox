@@ -720,6 +720,7 @@ def test_anonymize_with_a_key_then_restore(tmp_path):
         "output_path": str(tmp_path / "dossier-anonymise-restaure.txt"),
         "restored": 1,
         "missing": [],
+        "unknown": [],
         "notes": [],
     }
     assert (

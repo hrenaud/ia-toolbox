@@ -49,6 +49,14 @@ def known_labels() -> set[str]:
     return {label for labels in _LABELS.values() for label in labels.values()}
 
 
+def translations(label: str) -> set[str]:
+    """``label`` and the labels of the same entity type in the other language."""
+    types = {
+        t for labels in _LABELS.values() for t, name in labels.items() if name == label
+    }
+    return {label} | {labels[t] for labels in _LABELS.values() for t in types}
+
+
 def replace(detections: Iterable[Detection], language: str = "fr") -> list[Edit]:
     """
     Replace each entity with a numbered placeholder such as ``[PERSONNE 1]``.

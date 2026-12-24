@@ -69,10 +69,14 @@ One rule for every format (decided 2026-11-29, replacing an earlier OOXML
 custom-property id): nothing hidden is added to the copy. The binding only
 stops a document being restored with the wrong key.
 
-- The document is accepted when it contains **at least one placeholder** and
-  **every placeholder-shaped token** in it (`[LABEL n]` with the labels of
-  either language) **exists in the key**. A file anonymized with another key,
-  or never anonymized, is refused.
+- The document is accepted when **at least one placeholder-shaped token** in
+  it (`[LABEL n]` with the labels of either language) **belongs to the key**.
+  A file anonymized with another key, or never anonymized, is refused.
+- Revised 2026-12-24 for answers rewritten by a language model: a token
+  matches whatever its case or language (`[Person 1]` → `[PERSONNE 1]`), and a
+  token the key does not hold no longer refuses the whole document — it is left
+  as it is and reported as `unknown`. Tokens without brackets are never
+  matched, so ordinary words are not replaced.
 - **Pairing:** a document is paired automatically with `<its name>.restore`
   next to it; otherwise the user picks the key file.
 - The UI shows the key's file name before anything is written, so a wrong

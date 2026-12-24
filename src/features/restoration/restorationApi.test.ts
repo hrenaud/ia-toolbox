@@ -62,6 +62,7 @@ it("restores each document on its own, with one password", async () => {
       output_path: "/out/a-restaure.txt",
       restored: 2,
       missing: ["[LIEU 1]"],
+      unknown: ["[PERSONNE 3]"],
       notes: [],
     })
     .mockResolvedValueOnce({
@@ -98,6 +99,7 @@ it("restores each document on its own, with one password", async () => {
       outputPath: "/out/a-restaure.txt",
       restored: 2,
       missing: ["[LIEU 1]"],
+      unknown: ["[PERSONNE 3]"],
       notes: [],
     },
     {

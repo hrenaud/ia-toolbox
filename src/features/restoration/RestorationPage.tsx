@@ -268,6 +268,14 @@ export function RestorationPage({ locale }: RestorationPageProps) {
                     )}
                   </p>
                 )}
+                {document.unknown && document.unknown.length > 0 && (
+                  <p className="output-preview">
+                    {t["restoration.unknown"].replace(
+                      "{list}",
+                      document.unknown.join(", "),
+                    )}
+                  </p>
+                )}
                 {document.notes?.map((note) => (
                   <p key={note} className="output-preview">
                     {describe("note", note, note, t)}

@@ -14,6 +14,8 @@ export interface RestoredDocument extends Pairing {
   restored?: number;
   /** Placeholders of the key no longer in the document: shown, not an error. */
   missing?: string[];
+  /** Placeholders the key does not hold, e.g. invented by a model: left as they are. */
+  unknown?: string[];
   notes?: string[];
   errorCode?: string;
   message?: string;
@@ -100,6 +102,7 @@ export async function restoreDocuments(
         outputPath: result.output_path,
         restored: result.restored ?? 0,
         missing: result.missing ?? [],
+        unknown: result.unknown ?? [],
         notes: result.notes ?? [],
       });
     }

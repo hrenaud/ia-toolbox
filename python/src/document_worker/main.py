@@ -179,6 +179,7 @@ def process_anonymization(request):
                 "output_path": str(restored.output_path),
                 "restored": restored.restored,
                 "missing": list(restored.missing),
+                "unknown": list(restored.unknown),
                 "notes": list(restored.notes),
             }
         else:
