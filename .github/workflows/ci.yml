@@ -17,7 +17,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        # Intel rather than `macos-latest`: Apple Silicon runners are short of
+        # capacity and their jobs are often cancelled before starting, which
+        # holds every pull request. The release workflow still builds and
+        # checks Apple Silicon.
+        os: [macos-15-intel, windows-latest]
 
     steps:
       - uses: actions/checkout@v7
@@ -59,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [macos-15-intel, windows-latest] # See the quality gate for Intel.
 
     steps:
       - uses: actions/checkout@v7

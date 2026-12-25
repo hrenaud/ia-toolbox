@@ -389,7 +389,7 @@ handling for impossible states.
 
 | File                            | Trigger              | What it does                                                                |
 | ------------------------------- | -------------------- | --------------------------------------------------------------------------- |
-| `.github/workflows/ci.yml`      | PR to `main`, manual | Runs the quality gate and the Rust checks on macOS and Windows              |
+| `.github/workflows/ci.yml`      | PR to `main`, manual | Runs the quality gate and the Rust checks on macOS (Intel) and Windows      |
 | `.github/workflows/version.yml` | push to `main`       | Opens the version pull request, or pushes the release tag                   |
 | `.github/workflows/release.yml` | `v*` tag; manual     | Builds the bundles, then publishes the GitHub Release once they all succeed |
 
